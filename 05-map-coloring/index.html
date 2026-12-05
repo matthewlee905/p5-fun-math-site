@@ -88,13 +88,19 @@ footer{margin-top:18px;text-align:right}
 .mission p{margin:0;font-size:20px;line-height:1.55;font-weight:650}
 .mission b{color:#be185d}
 .lesson{display:inline-block;font-size:15px;font-weight:800;background:#fff;border-radius:999px;padding:4px 12px;margin-right:8px;box-shadow:0 3px 0 #e7dccb;color:#be185d;vertical-align:middle}
+
+.math-where{background:#ecfdf5;border:3px solid #5eead4;border-radius:18px;padding:14px 16px;margin:14px 0 10px;box-shadow:none;cursor:default;-webkit-user-select:none;user-select:none;outline:none}
+.math-where .lab{font-size:15px;font-weight:800;letter-spacing:1px;color:#0f766e;margin:0 0 6px}
+.math-where p{margin:0;font-size:20px;line-height:1.55;font-weight:650;color:#134e4a}
+.math-where.flash{animation:mwFlash 1.2s ease-out 1}
+@keyframes mwFlash{0%{box-shadow:0 0 0 0 rgba(13,148,136,.55)}70%{box-shadow:0 0 0 10px rgba(13,148,136,0)}100%{box-shadow:none}}
 </style>
 </head>
 <body>
 <noscript><div style="margin:12px;padding:16px;background:#fff0f0;border-radius:16px;font-size:20px">請用 Safari 打開這個檔案（不要只在對話預覽裡觀看）。本課件需要瀏覽器執行，才能顯示地圖。</div></noscript>
 <div class="app">
 <div class="topbar">
-  <a class="back" href="../index.html">← 返回總覽</a>
+  <a class="back hidden" id="backHub" href="../index.html?teacher=1" aria-hidden="true">← 返回總覽</a>
   <header>
   <h1><svg class="logo" viewBox="0 0 40 40"><path d="M4 28 C6 16,14 10,20 12 C26 8,34 14,36 22 C30 24,24 32,18 34 C12 36,6 32,4 28Z" fill="#69db7c" stroke="#1c1e2e" stroke-width="1.5"/><path d="M18 34 C20 24,30 20,36 22 C34 30,26 36,18 34Z" fill="#4dabf7" stroke="#1c1e2e" stroke-width="1.5"/><path d="M4 28 C8 22,16 22,18 34 C12 36,6 32,4 28Z" fill="#ffd43b" stroke="#1c1e2e" stroke-width="1.5"/></svg><span class="lesson">第 5 節</span>地圖著色戰線</h1>
   </header>
@@ -147,6 +153,10 @@ footer{margin-top:18px;text-align:right}
     </div>
   </div>
 </div>
+<aside class="math-where hidden" id="mathWhere" role="note" aria-hidden="true">
+  <div class="lab">📐 數學在哪裏？</div>
+  <p>你按照「共邊必須不同色」的規則，嘗試和調整，看看能不能用更少的顏色完成。數學裏也常常要在規則之下，找出更好的方法。</p>
+</aside>
 <footer><button class="tbtn" id="teacherBtn">老師說明</button></footer>
 </div>
 
@@ -161,6 +171,12 @@ const PALETTE=[
 const UNCOLORED='#f7f1e6';
 const ALPH='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const $=id=>document.getElementById(id);
+(function(){
+  var el=$('backHub');
+  if(!el) return;
+  var teacher=/(?:^|[?&])teacher=1(?:&|$)/.test(location.search||'');
+  if(teacher){el.classList.remove('hidden');el.setAttribute('aria-hidden','false');}
+})();
 const NS='http://www.w3.org/2000/svg';
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
 
@@ -473,6 +489,17 @@ function tapRegion(r){
   else setMsg(`很好！還有 ${total-done} 個區域未著色。`);
 }
 
+
+function revealMathWhere(){
+  var el=$('mathWhere');
+  if(!el) return;
+  el.classList.remove('hidden');
+  el.setAttribute('aria-hidden','false');
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+  try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}
+}
 function finish(){
   if(state.finished) return;
   state.finished=true;
@@ -480,9 +507,14 @@ function finish(){
   state.best[state.map.id]=Math.min(state.best[state.map.id]||99,n);
   renderLevels();confetti();
   setMsg(`🎉 完成！你這次用了 ${n} 種顏色。`,'ok');
+  revealMathWhere();
   openCard(`<h2>🎉 完成了！</h2>
    <p>你這次用了 <span class="big-n">${n}</span> 種顏色完成！</p>
    <p>做得好！若想再挑戰，可以試試能不能用更少顏色再著一次。</p>
+   <div class="math-where" role="note" style="text-align:left;margin-top:12px">
+     <div class="lab">📐 數學在哪裏？</div>
+     <p>你按照「共邊必須不同色」的規則，嘗試和調整，看看能不能用更少的顏色完成。數學裏也常常要在規則之下，找出更好的方法。</p>
+   </div>
    <div class="row"><button class="btn clear big" id="cRetry">🔄 再試一次（保留起點）</button>
    <button class="btn next big" id="cNext">➡️ 下一幅</button></div>`);
   $('cRetry').onclick=()=>{closeCard();clearMap();};
@@ -541,6 +573,10 @@ function openTeacher(){
     <li>學生頁<b>不會預先告知</b>目標色數，也不會寫「三色不夠／四色就夠」或四色定理。定理與每幅的 χ 只在本說明。</li>
     <li>部分區域預先填色（白點標記、不可改）作為起點。學生可開關計時，也可用「筆記」在區內標記可能的顏色。</li>
   </ul>
+  <h3>數學在哪裏？（學生卡）</h3>
+  <p>學生頁在完成一幅地圖後會顯示：『你按照「共邊必須不同色」的規則，嘗試和調整，看看能不能用更少的顏色完成。數學裏也常常要在規則之下，找出更好的方法。』</p>
+  <h3>課堂討論後可延伸（只給老師）</h3>
+  <p>充分嘗試後才口述四色定理與各圖 χ。學生卡不寫目標色數或定理名稱。</p>
   <h3>四色定理（請勿在開始時告訴學生）</h3>
   <p>不論地圖怎樣畫（畫在平面上、每個區域連成一塊），最多用四種顏色就一定夠，可以令相鄰的區域顏色都不同。有些地圖 2 種或 3 種就夠，有些一定要 4 種，但從來不需要 5 種。這個發現叫做「四色定理」。嚴謹證明超出小學程度，課堂只作概念介紹，建議在學生充分嘗試之後，由老師口述揭示。</p>
   <h3>為何調色盤有 8 色、不限四色</h3>

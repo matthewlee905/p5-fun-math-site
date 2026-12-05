@@ -14,10 +14,32 @@
     var ov = document.getElementById("ov");
     if (ov) ov.classList.add("hidden");
   };
+  window.revealMathWhere = function () {
+    var el = document.getElementById("mathWhere");
+    if (!el) return;
+    el.classList.remove("hidden");
+    el.setAttribute("aria-hidden", "false");
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+    try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+  };
+  window.showTeacherBack = function () {
+    var el = document.getElementById("backHub");
+    if (!el) return;
+    if (isTeacherMode()) {
+      el.classList.remove("hidden");
+      el.setAttribute("aria-hidden", "false");
+    } else {
+      el.classList.add("hidden");
+      el.setAttribute("aria-hidden", "true");
+    }
+  };
   document.addEventListener("click", function (e) {
     if (e.target && e.target.id === "ov") closeCard();
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeCard();
   });
+  showTeacherBack();
 })();

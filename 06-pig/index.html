@@ -50,7 +50,7 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
 <noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裡觀看）。本遊戲需要瀏覽器執行。</div></noscript>
 <div class="app">
   <div class="topbar">
-    <a class="back" href="../index.html">← 返回總覽</a>
+    <a class="back hidden" id="backHub" href="../index.html?teacher=1" aria-hidden="true">← 返回總覽</a>
     <div class="brand"><h1><span class="lesson">第 6 節</span>豪賭客（Pig 骰子）</h1></div>
   </div>
   <div class="learn-goal" role="note">
@@ -146,6 +146,10 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
     </div>
   </div>
 
+  <aside class="math-where hidden" id="mathWhere" role="note" aria-hidden="true">
+    <div class="lab">📐 數學在哪裏？</div>
+    <p>你比較「再擲」和「停手」兩種選擇的得失，思考什麼時候該停。數學能幫助我們比較風險和可能得到的分數，再作決定。</p>
+  </aside>
   <footer class="teacher-entry"><button class="tbtn" id="teacherBtn">老師說明</button></footer>
 </div>
 <div class="overlay hidden" id="ov"><div class="card" id="ovCard"></div></div>
@@ -351,6 +355,7 @@ function doHold(){
     $("fb").textContent=`${who} 先到 ${state.goal} 分！回看紀錄，比較大家的停手打算和每輪結果。這節和真賭博無關。`;
     state.log.unshift(`${who} 先到目標 ${state.goal} 分。`);
     renderLog();
+    revealMathWhere();
     return;
   }
   nextPlayer();
@@ -419,6 +424,10 @@ $("teacherBtn").onclick=()=>{
   <ul><li>支援：顯示本輪擲了幾次，並提示「骰子有 6 面，其中 1 面是 1」。學生仍須自己定目標和停手打算。</li>
   <li>基本：一般對戰，沒有額外提示。</li>
   <li>挑戰：學生自己輸入兩個停手分數來比較（不預填）。到達自己的停手分數時只提醒「已到你定的停手分數」，不強制停手。</li></ul>
+  <h3>數學在哪裏？（學生卡）</h3>
+  <p>學生頁在有人先到目標分數後會顯示：『你比較「再擲」和「停手」兩種選擇的得失，思考什麼時候該停。數學能幫助我們比較風險和可能得到的分數，再作決定。』</p>
+  <h3>課堂討論後可延伸（只給老師）</h3>
+  <p>可用紀錄比較不同停手打算。期望值與「約 20 分再考慮停」只作老師背景，勿寫進學生卡或強迫學生照做。</p>
   <h3>背景知識（只給老師，不要在學生開始前揭示）</h3>
   <p>常見數學討論會提到：若以期望值粗略估算，本輪累積到大約 20 分再考慮停，往往較為穩妥。這只是背景，不是要學生一開始就跟著做。電腦對手若被選用，會按內部規則決定是否停手，學生畫面不會寫出建議停手數字。</p>
   <p>電腦對手只是可選，不要強迫使用。實體骰子仍建議備着。</p>

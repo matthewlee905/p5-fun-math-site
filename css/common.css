@@ -116,3 +116,11 @@ input:focus,textarea:focus,select:focus{outline:3px solid #fdba74;border-color:#
   .brand h1{font-size:24px}
   .mission p,.learn-goal p{font-size:18px}
 }
+
+/* 數學在哪裏？：與學習目標／任務目的分清；不可按、不像按鈕 */
+.math-where{background:#ecfdf5;border:3px solid #5eead4;border-radius:18px;padding:14px 16px;margin:14px 0 10px;box-shadow:none;cursor:default;-webkit-user-select:none;user-select:none;outline:none}
+.math-where .lab{font-size:15px;font-weight:800;letter-spacing:1px;color:#0f766e;margin:0 0 6px}
+.math-where p{margin:0;font-size:20px;line-height:1.55;font-weight:650;color:#134e4a}
+.math-where.flash{animation:mwFlash 1.2s ease-out 1}
+@keyframes mwFlash{0%{box-shadow:0 0 0 0 rgba(13,148,136,.55)}70%{box-shadow:0 0 0 10px rgba(13,148,136,0)}100%{box-shadow:none}}
+@media (max-width:700px){.math-where p{font-size:18px}}

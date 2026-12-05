@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
-<title>小五趣味數學｜六節總覽</title>
+<title>小五趣味數學</title>
 <link rel="stylesheet" href="css/common.css">
 <style>
 body{background:
@@ -40,83 +40,119 @@ body{background:
 .notes h2{margin:0 0 8px;font-size:20px}
 .notes ul{margin:0;padding-left:1.2em;font-size:16px;line-height:1.6;color:#374151}
 .notes li{margin:4px 0}
+.gate-card{background:#fff;border-radius:24px;padding:22px 20px;box-shadow:var(--shadow);max-width:640px;margin:18px auto;text-align:center}
+.gate-card p{margin:0;font-size:22px;line-height:1.6;font-weight:650;color:#374151}
+.gate-card .sub{margin-top:12px;font-size:17px;color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
-<noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裡觀看）。本網站需要瀏覽器執行，才能進入遊戲。</div></noscript>
+<noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裏觀看）。若要進入遊戲，請使用老師提供的課堂連結。</div></noscript>
 <div class="app">
-  <header class="hero">
-    <div class="dots">
-      <i style="background:#fb923c"></i><i style="background:#60a5fa"></i><i style="background:#34d399"></i>
-      <i style="background:#c084fc"></i><i style="background:#f472b6"></i><i style="background:#fbbf24"></i>
+  <div id="studentGate">
+    <header class="hero">
+      <div class="dots">
+        <i style="background:#fb923c"></i><i style="background:#60a5fa"></i><i style="background:#34d399"></i>
+        <i style="background:#c084fc"></i><i style="background:#f472b6"></i><i style="background:#fbbf24"></i>
+      </div>
+      <h1>小五趣味數學</h1>
+    </header>
+    <div class="gate-card" role="status">
+      <p>請使用老師提供的課堂連結。</p>
+      <p class="sub">本頁沒有遊戲清單。每一節請打開老師發給你的那個網址。</p>
     </div>
-    <h1>小五趣味數學</h1>
-    <p>六節遊戲，二人一機，先想再做。不用登入，也不用上網（用本機檔案就能玩）。</p>
-  </header>
-
-  <div class="grid">
-    <a class="gc s1" href="01-cipher/index.html">
-      <div class="ico" aria-hidden="true">🔐</div>
-      <div class="num">第 1 節</div>
-      <h2>密碼解碼員</h2>
-      <p class="goal">① 用移位數字把英文字變成秘密暗號（支援層已鎖定 +3）；② 用同一個數字把暗號變回原字。兩項各做對一次就算完成。只用英文字母。</p>
-      <p class="obj"><span class="k">學習目標：</span>我能夠發現和運用規律，把資料按規則轉換，再按相反方向還原。</p>
-      <div class="go">開始遊戲 →</div>
-    </a>
-    <a class="gc s2" href="02-knights/index.html">
-      <div class="ico" aria-hidden="true">😊</div>
-      <div class="num">第 2 節</div>
-      <h2>老實人與大話王</h2>
-      <p class="goal">① 先假設誰是老實人（永遠說真話）、誰是大話王（永遠說假話）。人數沒有限制，可以全部都是老實人，也可以全部都是大話王。② 根據他們說的話，檢查這個假設說不說得通。</p>
-      <p class="obj"><span class="k">學習目標：</span>我能夠用有系統的方法推理：逐一假設，檢查會不會說不通，找出唯一答案。</p>
-      <div class="go">開始遊戲 →</div>
-    </a>
-    <a class="gc s3" href="03-1a2b/index.html">
-      <div class="ico" aria-hidden="true">🔢</div>
-      <div class="num">第 3 節</div>
-      <h2>終極密碼</h2>
-      <p class="goal">① 猜出這組秘密數字（支援層 3 個位置，只用 1 至 4）；② 看每次的 A（數字和位置都對）和 B（數字對、位置不對），再猜下一次。全部位置都對就算完成。</p>
-      <p class="obj"><span class="k">學習目標：</span>我能夠根據線索，有系統地排除不可能的答案，逐步縮窄範圍。</p>
-      <div class="go">開始遊戲 →</div>
-    </a>
-    <a class="gc s4" href="04-trust/index.html">
-      <div class="ico" aria-hidden="true">🍟</div>
-      <div class="num">第 4 節</div>
-      <h2>信任的進化</h2>
-      <p class="goal">① 和同學玩「小食交換」，每輪各自選「分一半」或「自己食」，先藏起來再一起揭曉；② 按得分表計分，連玩數輪，爭取最高分數。</p>
-      <p class="obj"><span class="k">學習目標：</span>我能夠運用得分表比較不同選擇的結果，作出有根據的決定。</p>
-      <div class="go">開始遊戲 →</div>
-    </a>
-    <a class="gc s5" href="05-map-coloring/index.html">
-      <div class="ico" aria-hidden="true">🗺️</div>
-      <div class="num">第 5 節</div>
-      <h2>地圖著色戰線</h2>
-      <p class="goal">① 為每個區域著色：共用一條邊的兩個區域，顏色要不同；只碰到一個角，不算相鄰。② 把整幅地圖都塗好，就算完成。再試試看，能不能用更少顏色再做一次。</p>
-      <p class="obj"><span class="k">學習目標：</span>我能夠按規則嘗試和調整，找出用最少顏色完成的方法。</p>
-      <div class="go">開始遊戲 →</div>
-    </a>
-    <a class="gc s6" href="06-pig/index.html">
-      <div class="ico" aria-hidden="true">🎲</div>
-      <div class="num">第 6 節</div>
-      <h2>豪賭客（Pig 骰子）</h2>
-      <p class="goal">① 開始前，和同學一起定下目標分數，也可以定下自己的停手分數。② 輪流擲骰子：可以再擲，或停手把本輪分數放入分數袋。③ 如果擲到 1，本輪分數會全部清掉。④ 誰先到達目標分數就算完成。</p>
-      <p class="obj"><span class="k">學習目標：</span>我能夠根據可能發生的結果比較風險和得益，判斷甚麼時候應該停。</p>
-      <div class="go">開始遊戲 →</div>
-    </a>
+    <footer class="site">校本靜態課件　・　免登入、可離線　・　全繁體中文</footer>
   </div>
 
-  <section class="notes" id="teacherNotes">
-    <h2>給老師的極短備註</h2>
-    <ul>
-      <li>約 20 人、二人一機：一位「操作員」、一位「記錄員」，中途互換。</li>
-      <li>建議方向：第 1、3 節用<strong>橫向</strong>較方便輸入；第 2、4、5、6 節直向或橫向都可以。</li>
-      <li>請用 Safari 打開（iPad 可在「檔案」選這個資料夾，再分享 → 用 Safari 開啟），不要只在預覽畫面觀看。</li>
-      <li>學生介面不收集姓名、班別或電郵。教師核對頁可在各遊戲加 <code>?teacher=1</code>，或按頁尾低調的「老師說明」。</li>
-      <li>每節 50 分鐘。不要把「打完所有關卡」當成目標；留下思考痕跡、能向同學解釋即可。</li>
-      <li>各遊戲頁在「任務目的」前有「學習目標」（「我能夠……」一句，強調能力、不預先揭示結論）；總覽卡片亦有同一句細字。「任務目的」用淺白步驟寫出要做什麼、怎樣才算完成。</li>
-    </ul>
-  </section>
-  <footer class="site">校本靜態課件　・　免登入、可離線　・　全繁體中文</footer>
+  <div id="teacherHub" class="hidden">
+    <header class="hero">
+      <div class="dots">
+        <i style="background:#fb923c"></i><i style="background:#60a5fa"></i><i style="background:#34d399"></i>
+        <i style="background:#c084fc"></i><i style="background:#f472b6"></i><i style="background:#fbbf24"></i>
+      </div>
+      <h1>小五趣味數學｜老師總覽</h1>
+      <p>六節遊戲，二人一機，先想再做。不用登入，也不用上網（用本機檔案就能玩）。請把<strong>該節遊戲網址</strong>派給學生，不要派本總覽給學生。</p>
+    </header>
+
+    <div class="grid">
+      <a class="gc s1" href="01-cipher/index.html?teacher=1">
+        <div class="ico" aria-hidden="true">🔐</div>
+        <div class="num">第 1 節</div>
+        <h2>密碼解碼員</h2>
+        <p class="goal">① 用移位數字把英文字變成秘密暗號（支援層已鎖定 +3）；② 用同一個數字把暗號變回原字。兩項各做對一次就算完成。只用英文字母。</p>
+        <p class="obj"><span class="k">學習目標：</span>我能夠發現和運用規律，把資料按規則轉換，再按相反方向還原。</p>
+        <div class="go">開始遊戲 →</div>
+      </a>
+      <a class="gc s2" href="02-knights/index.html?teacher=1">
+        <div class="ico" aria-hidden="true">😊</div>
+        <div class="num">第 2 節</div>
+        <h2>老實人與大話王</h2>
+        <p class="goal">① 先假設誰是老實人（永遠說真話）、誰是大話王（永遠說假話）。人數沒有限制，可以全部都是老實人，也可以全部都是大話王。② 根據他們說的話，檢查這個假設說不說得通。</p>
+        <p class="obj"><span class="k">學習目標：</span>我能夠用有系統的方法推理：逐一假設，檢查會不會說不通，找出唯一答案。</p>
+        <div class="go">開始遊戲 →</div>
+      </a>
+      <a class="gc s3" href="03-1a2b/index.html?teacher=1">
+        <div class="ico" aria-hidden="true">🔢</div>
+        <div class="num">第 3 節</div>
+        <h2>終極密碼</h2>
+        <p class="goal">① 猜出這組秘密數字（支援層 3 個位置，只用 1 至 4）；② 看每次的 A（數字和位置都對）和 B（數字對、位置不對），再猜下一次。全部位置都對就算完成。</p>
+        <p class="obj"><span class="k">學習目標：</span>我能夠根據線索，有系統地排除不可能的答案，逐步縮窄範圍。</p>
+        <div class="go">開始遊戲 →</div>
+      </a>
+      <a class="gc s4" href="04-trust/index.html?teacher=1">
+        <div class="ico" aria-hidden="true">🍟</div>
+        <div class="num">第 4 節</div>
+        <h2>信任的進化</h2>
+        <p class="goal">① 和同學玩「小食交換」，每輪各自選「分一半」或「自己食」，先藏起來再一起揭曉；② 按得分表計分，連玩數輪，爭取最高分數。</p>
+        <p class="obj"><span class="k">學習目標：</span>我能夠運用得分表比較不同選擇的結果，作出有根據的決定。</p>
+        <div class="go">開始遊戲 →</div>
+      </a>
+      <a class="gc s5" href="05-map-coloring/index.html?teacher=1">
+        <div class="ico" aria-hidden="true">🗺️</div>
+        <div class="num">第 5 節</div>
+        <h2>地圖著色戰線</h2>
+        <p class="goal">① 為每個區域著色：共用一條邊的兩個區域，顏色要不同；只碰到一個角，不算相鄰。② 把整幅地圖都塗好，就算完成。再試試看，能不能用更少顏色再做一次。</p>
+        <p class="obj"><span class="k">學習目標：</span>我能夠按規則嘗試和調整，找出用最少顏色完成的方法。</p>
+        <div class="go">開始遊戲 →</div>
+      </a>
+      <a class="gc s6" href="06-pig/index.html?teacher=1">
+        <div class="ico" aria-hidden="true">🎲</div>
+        <div class="num">第 6 節</div>
+        <h2>豪賭客（Pig 骰子）</h2>
+        <p class="goal">① 開始前，和同學一起定下目標分數，也可以定下自己的停手分數。② 輪流擲骰子：可以再擲，或停手把本輪分數放入分數袋。③ 如果擲到 1，本輪分數會全部清掉。④ 誰先到達目標分數就算完成。</p>
+        <p class="obj"><span class="k">學習目標：</span>我能夠根據可能發生的結果比較風險和得益，判斷甚麼時候應該停。</p>
+        <div class="go">開始遊戲 →</div>
+      </a>
+    </div>
+
+    <section class="notes" id="teacherNotes">
+      <h2>給老師的極短備註</h2>
+      <ul>
+        <li>派給學生的應是<strong>該節遊戲頁</strong>（例如 <code>01-cipher/</code>），不要派 <code>index.html</code> 或 <code>?teacher=1</code> 總覽。</li>
+        <li>學生打開根目錄時只會見到「請使用老師提供的課堂連結」，看不到六節清單。老師總覽網址：本頁加 <code>?teacher=1</code>。</li>
+        <li>約 20 人、二人一機：一位「操作員」、一位「記錄員」，中途互換。</li>
+        <li>建議方向：第 1、3 節用<strong>橫向</strong>較方便輸入；第 2、4、5、6 節直向或橫向都可以。</li>
+        <li>請用 Safari 打開（iPad 可在「檔案」選這個資料夾，再分享 → 用 Safari 開啟），不要只在預覽畫面觀看。</li>
+        <li>學生介面不收集姓名、班別或電郵。教師核對頁可在各遊戲加 <code>?teacher=1</code>，或按頁尾低調的「老師說明」。</li>
+        <li>每節 50 分鐘。不要把「打完所有關卡」當成目標；留下思考痕跡、能向同學解釋即可。</li>
+        <li>各遊戲頁在「任務目的」前有「學習目標」（「我能夠……」一句，強調能力、不預先揭示結論）。「任務目的」用淺白步驟寫出要做什麼、怎樣才算完成。</li>
+        <li>各遊戲頁有「數學在哪裏？」短卡（一兩句，完成後或頁底可見），講遊戲與數學的關係；不預先揭示課堂結論。</li>
+        <li>靜態網站無法阻止學生手動改網址；本設計只切斷頁面內導覽與根目錄目錄。</li>
+      </ul>
+    </section>
+    <footer class="site">校本靜態課件　・　免登入、可離線　・　全繁體中文　・　老師總覽</footer>
+  </div>
 </div>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  if (isTeacherMode()) {
+    $("studentGate").classList.add("hidden");
+    $("teacherHub").classList.remove("hidden");
+    document.title = "小五趣味數學｜老師總覽";
+  } else {
+    document.title = "小五趣味數學";
+  }
+})();
+</script>
 </body>
 </html>

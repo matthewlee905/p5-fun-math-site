@@ -39,7 +39,7 @@
 <noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裡觀看）。本遊戲需要瀏覽器執行。</div></noscript>
 <div class="app">
   <div class="topbar">
-    <a class="back" href="../index.html">← 返回總覽</a>
+    <a class="back hidden" id="backHub" href="../index.html?teacher=1" aria-hidden="true">← 返回總覽</a>
     <div class="brand"><h1><span class="lesson">第 4 節</span>信任的進化</h1></div>
   </div>
   <div class="learn-goal" role="note">
@@ -75,6 +75,10 @@
     </div>
   </div>
 
+  <aside class="math-where" id="mathWhere" role="note">
+    <div class="lab">📐 數學在哪裏？</div>
+    <p>你讀懂得分表，比較不同選擇會得到什麼結果，再作出決定。數學能幫助我們把選擇變成可以比較的數字，再作出有根據的判斷。</p>
+  </aside>
   <footer class="teacher-entry"><button class="tbtn" id="teacherBtn">老師說明</button></footer>
 </div>
 <div class="overlay hidden" id="ov"><div class="card" id="ovCard"></div></div>
@@ -173,6 +177,10 @@ function render(){
   $("playPanel").innerHTML=playHTML();
   renderHist();
   bindPlay();
+  if(state.hist.length>=state.targetRounds && !state._mwShown){
+    state._mwShown=true;
+    revealMathWhere();
+  }
 }
 function bindPlay(){
   if($("startA"))$("startA").onclick=()=>{state.note="";state.phase="a";state.pickA=state.pickB=null;render();};
@@ -181,7 +189,7 @@ function bindPlay(){
   if($("pickKeep"))$("pickKeep").onclick=()=>choose("keep");
   if($("again"))$("again").onclick=()=>{state.phase="ready";render();};
   if($("stop"))$("stop").onclick=()=>{state.phase="ready";state.note="停一停：可以看看紀錄，每輪兩人各選了什麼、各得幾分。準備好再按「同學 A 開始選擇」。";render();};
-  if($("resetH"))$("resetH").onclick=()=>{state.hist=[];state.note="";state.phase="ready";render();};
+  if($("resetH"))$("resetH").onclick=()=>{state.hist=[];state.note="";state.phase="ready";state._mwShown=false;render();};
   if($("agreed"))$("agreed").onchange=()=>{state.agreed=$("agreed").checked;};
   if($("editPay"))$("editPay").onclick=openEditPay;
   if($("to3"))$("to3").onclick=()=>{state.targetRounds=3;render();};
@@ -226,7 +234,7 @@ function setLevel(l){
   else if(l==="basic") state.targetRounds=6;
   else state.targetRounds=5;
   state.note="";
-  state.phase="ready";render();
+  state.phase="ready";state._mwShown=false;render();
 }
 document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
 
@@ -247,6 +255,10 @@ $("teacherBtn").onclick=()=>{
   <li>學生在嘗試中自己發現：無論對方選什麼，「自己食」都令自己這一輪分數較高（對方分一半時 4&gt;3；對方自己食時 1&gt;0）；但若兩人都這樣做，各得 1 分，兩人合計 2 分，比兩人都分一半（合計 6 分）低。只顧自己眼前最高分，兩人合計未必最高。</li>
   <li>連玩數輪後，選擇可能改變：對方之前的選擇會影響自己是否信任對方；互相信任、一直分一半（合作），長遠累計分數往往較高。有組可能自然出現「你上次分我就分、你上次自己食我就自己食」（一報還一報）。這些結論只在全班討論時由老師帶出。</li>
   <li>不引入納什均衡或公式。</li></ul>
+  <h3>數學在哪裏？（學生卡）</h3>
+  <p>學生頁底部固定顯示：『你讀懂得分表，比較不同選擇會得到什麼結果，再作出決定。數學能幫助我們把選擇變成可以比較的數字，再作出有根據的判斷。』</p>
+  <h3>課堂討論後可延伸（只給老師）</h3>
+  <p>討論後才可帶出：只顧自己眼前最高分時，兩人合計未必最高；互相信任、持續分一半（合作）長遠往往較高；或自然出現一報還一報。這些結論與「囚徒困境」名稱不要寫進學生卡。</p>
   <h3>層次</h3>
   <p>支援：先 1 輪，可改為連玩 3 輪。基本：1 輪＋再連 5 輪（共 6 輪），玩完可再加輪。挑戰：可先口頭約定這一輪選「分一半」還是「自己食」（仍要各自按藏選擇）、或改得分表後再玩，比較選擇有沒有改變。</p>
   <h3>課堂建議</h3>

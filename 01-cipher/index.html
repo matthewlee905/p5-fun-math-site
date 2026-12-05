@@ -50,7 +50,7 @@
 <noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裡觀看）。本遊戲需要瀏覽器執行。</div></noscript>
 <div class="app">
   <div class="topbar">
-    <a class="back" href="../index.html">← 返回總覽</a>
+    <a class="back hidden" id="backHub" href="../index.html?teacher=1" aria-hidden="true">← 返回總覽</a>
     <div class="brand"><h1><span class="lesson">第 1 節</span>密碼解碼員</h1></div>
   </div>
   <div class="learn-goal" role="note">
@@ -71,6 +71,10 @@
   <p class="progress" id="progress" role="status" aria-live="polite" aria-atomic="true"></p>
   <div id="main"></div>
 
+  <aside class="math-where hidden" id="mathWhere" role="note" aria-hidden="true">
+    <div class="lab">📐 數學在哪裏？</div>
+    <p>你剛才用同一個規則，把英文字變成暗號，又能把它變回來。數學裏也常常要找出規律，再按規則轉換和還原。</p>
+  </aside>
   <footer class="teacher-entry"><button class="tbtn" id="teacherBtn">老師說明</button></footer>
 </div>
 <div class="overlay hidden" id="ov"><div class="card" id="ovCard"></div></div>
@@ -540,6 +544,7 @@ function updateProgress(){
     `<span class="prog-item${state.doneEnc?" done":""}" id="doneEnc"><span aria-hidden="true">${encMark}</span> 加密一次<span class="sr-only">${encWord}</span></span>`+
     `<span class="prog-item${state.doneDec?" done":""}" id="doneDec"><span aria-hidden="true">${decMark}</span> 解密一次<span class="sr-only">${decWord}</span></span>`;
   el.setAttribute("aria-label",`我的進度：加密一次${encWord}，解密一次${decWord}`);
+  if(state.doneEnc&&state.doneDec) revealMathWhere();
 }
 
 function render(){
@@ -595,6 +600,10 @@ function openTeacher(){
   <p>練習模式不會一邊打字一邊自動跳答案，必須先填再核對。核對錯誤時只標出個別字母，不一次公布整詞。</p>
   <h3>建議教法</h3>
   <p>先用轉盤示範 CAT、+3 → FDW，再還原。iPad 建議橫向。約第 22 分鐘互換角色。</p>
+  <h3>數學在哪裏？（學生卡）</h3>
+  <p>學生頁在加密與解密各完成一次後會顯示：『你剛才用同一個規則，把英文字變成暗號，又能把它變回來。數學裏也常常要找出規律，再按規則轉換和還原。』</p>
+  <h3>課堂討論後可延伸（只給老師）</h3>
+  <p>可連繫：同一規則的正向／逆向操作、函數與反函數的直觀說法、密碼學裏「鑰匙」的概念。勿在學生開始前預先講完。</p>
   <h3>全班密語彩蛋（學生頁看不到）</h3>
   <p>明文 WELCOME，鑰匙 +3，密文 <b>${caesar("WELCOME",3,false).out}</b>。</p>
   <h3>核對用詞庫</h3>
