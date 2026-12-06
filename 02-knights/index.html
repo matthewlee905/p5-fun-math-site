@@ -56,6 +56,9 @@
 .vnote .sub{font-size:17px;font-weight:650;color:#4b5563;margin:6px 0 0;line-height:1.45}
 .vfb{display:flex;flex-direction:column;gap:10px}
 .vfb .short{font-size:18px;font-weight:700;margin:0}
+.badge-chal{display:inline-block;font-size:13px;font-weight:900;background:#fef3c7;color:#92400e;border:2px solid #f59e0b;border-radius:999px;padding:2px 8px;margin-left:4px}
+.done-list span.chal{background:#fffbeb;border-color:#f59e0b}
+.who-3 .person{border-color:#fbbf24}
 </style>
 </head>
 <body>
@@ -73,7 +76,7 @@
     <div class="lab">任務目的</div>
     <p>根據他們說的話，分析每一個人是老實人還是大話王。</p>
   </div>
-  <p class="count-rule" id="pathNote">由淺入深：先做導引，再做後面各題。全部同學走同一條路徑。</p>
+  <p class="count-rule" id="pathNote">由淺入深：先做導引與兩人題，再做後面的三人挑戰。全部同學走同一條路徑，沒有先選難度。</p>
   <div class="done-list" id="doneList"></div>
   <div id="main"></div>
   <aside class="math-where" id="mathWhere" role="note">
@@ -88,34 +91,52 @@
 <script>
 /* 題目均以陳述的可計算模型推導提示、回饋與答案。hints 只引導假設，不直接說出全題答案。 */
 const PUZZLES=[
-  /* 由淺入深；只談身份，不用世界事實句子 */
+  /* 由淺入深；只談身份；兩人題不重複邏輯；後段三人挑戰 */
   {id:"t0",kind:"guide",title:"導引：先走完兩條假設",
     people:[{id:"a",name:"小安",said:"我是大話王。"}],
     sol:null, guide:true},
   {id:"p1",title:"一人說話",
     people:[{id:"a",name:"小明",said:"我們兩個都是大話王。"},{id:"b",name:"小華",said:null}],
     sol:{a:"knave",b:"knight"}},
-  {id:"p2",title:"一人說話",
-    people:[{id:"a",name:"小晴",said:"我們兩個都是大話王。"},{id:"b",name:"小天",said:null}],
-    sol:{a:"knave",b:"knight"}},
+  {id:"p2",title:"兩人各說一句",
+    people:[{id:"a",name:"小晴",said:"我們兩個之中只有一個是大話王。"},{id:"b",name:"小天",said:"我們兩個都是大話王。"}],
+    sol:{a:"knight",b:"knave"}},
   {id:"p3",title:"兩人各說一句",
-    people:[{id:"a",name:"小明",said:"小華是大話王。"},{id:"b",name:"小華",said:"我們兩個都是大話王。"}],
+    people:[{id:"a",name:"阿樂",said:"阿文是大話王。"},{id:"b",name:"阿文",said:"我們兩個都是大話王。"}],
     sol:{a:"knight",b:"knave"}},
   {id:"p4",title:"兩人各說一句",
-    people:[{id:"a",name:"阿樂",said:"阿文是老實人。"},{id:"b",name:"阿文",said:"我們正好是兩種不同的人。"}],
+    people:[{id:"a",name:"小冬",said:"小夏是老實人。"},{id:"b",name:"小夏",said:"我們正好是兩種不同的人。"}],
     sol:{a:"knave",b:"knave"}},
   {id:"p5",title:"兩人各說一句",
-    people:[{id:"a",name:"小明",said:"小華和我都是老實人。"},{id:"b",name:"小華",said:"小明是大話王。"}],
+    people:[{id:"a",name:"小彬",said:"小琳和我都是老實人。"},{id:"b",name:"小琳",said:"小彬是大話王。"}],
     sol:{a:"knave",b:"knight"}},
   {id:"p6",title:"互相指稱",
     people:[{id:"a",name:"阿珍",said:"我們是同一種人。"},{id:"b",name:"阿偉",said:"阿珍是大話王。"}],
     sol:{a:"knave",b:"knight"}},
   {id:"p7",title:"互相指稱",
-    people:[{id:"a",name:"阿珍",said:"阿偉是大話王。"},{id:"b",name:"阿偉",said:"我們是同一種人。"}],
-    sol:{a:"knight",b:"knave"}},
-  {id:"p8",title:"互相指稱",
     people:[{id:"a",name:"小海",said:"小河是老實人。"},{id:"b",name:"小河",said:"我們是同一種人。"}],
-    sol:{a:"knight",b:"knight"}}
+    sol:{a:"knight",b:"knight"}},
+  {id:"c1",kind:"challenge3",title:"三人挑戰",
+    people:[
+      {id:"a",name:"小美",said:"我們三個都是大話王。"},
+      {id:"b",name:"小強",said:"小美是大話王。"},
+      {id:"c",name:"小芬",said:"小強是老實人。"}
+    ],
+    sol:{a:"knave",b:"knight",c:"knight"}},
+  {id:"c2",kind:"challenge3",title:"三人挑戰",
+    people:[
+      {id:"a",name:"阿志",said:"阿心是老實人。"},
+      {id:"b",name:"阿心",said:"阿希是大話王。"},
+      {id:"c",name:"阿希",said:"我們三個都是老實人。"}
+    ],
+    sol:{a:"knight",b:"knight",c:"knave"}},
+  {id:"c3",kind:"challenge3",title:"三人挑戰",
+    people:[
+      {id:"a",name:"小月",said:"小星和小雲是同一種人。"},
+      {id:"b",name:"小星",said:"小月是老實人。"},
+      {id:"c",name:"小雲",said:"小月是大話王。"}
+    ],
+    sol:{a:"knave",b:"knave",c:"knight"}}
 ];
 
 const state={id:"t0",mark:{},hint:0,best:{},create:null};
@@ -133,6 +154,17 @@ function parseClaim(said, speaker, people){
   if(s==="我是老實人。"||s==="我是老實人") return {type:"self-knight"};
   if(/都是大話王/.test(s)) return {type:"all-knave"};
   if(/都是老實人/.test(s)) return {type:"all-knight"};
+  if(/只有一個是大話王/.test(s)) return {type:"exactly-one-knave"};
+  if(/只有一個是老實人/.test(s)) return {type:"exactly-one-knight"};
+  const pairSame=s.match(/^(.+?)和(.+?)是同一種人。?$/);
+  if(pairSame){
+    const n1=pairSame[1].replace(/^我$/,(speaker&&speaker.name)||"");
+    const n2=pairSame[2];
+    const w1=people.find(x=>x.name===(n1==="我"?(speaker&&speaker.name):n1));
+    const w2=people.find(x=>x.name===(n2==="我"?(speaker&&speaker.name):n2));
+    if(w1&&w2) return {type:"same-pair", whoIds:[w1.id,w2.id], whoNames:[w1.name,w2.name]};
+    return {type:"unknown"};
+  }
   if(/同一種人/.test(s)) return {type:"same"};
   if(/兩種不同/.test(s)) return {type:"diff"};
   const m=s.match(/^(.+?)是(老實人|大話王)。$/);
@@ -154,8 +186,11 @@ function evalClaim(claim, as, people){
     case "self-knight": return as[claim.speakerId]==="knight";
     case "all-knave": return people.every(x=>as[x.id]==="knave");
     case "all-knight": return people.every(x=>as[x.id]==="knight");
-    case "same": return as[people[0].id]===as[people[1].id];
+    case "same": return people.every(x=>as[x.id]===as[people[0].id]);
     case "diff": return as[people[0].id]!==as[people[1].id];
+    case "exactly-one-knave": return people.filter(x=>as[x.id]==="knave").length===1;
+    case "exactly-one-knight": return people.filter(x=>as[x.id]==="knight").length===1;
+    case "same-pair": return as[claim.whoIds[0]]===as[claim.whoIds[1]];
     case "is-knight": return as[claim.whoId]==="knight";
     case "is-knave": return as[claim.whoId]==="knave";
     case "fact": return !!claim.value;
@@ -217,12 +252,15 @@ function contentWhenTrue(claim, person){
   switch(claim&&claim.type){
     case "self-knave": return person.name+"是大話王";
     case "self-knight": return person.name+"是老實人";
-    case "all-knave": return "兩個人都是大話王";
-    case "all-knight": return "兩個人都是老實人";
-    case "same": return "兩個人是同一種人";
-    case "diff": return "兩個人是兩種不同的人";
+    case "all-knave": return "大家都是大話王";
+    case "all-knight": return "大家都是老實人";
+    case "same": return "是同一種人";
+    case "diff": return "是兩種不同的人";
+    case "exactly-one-knave": return "只有一個是大話王";
+    case "exactly-one-knight": return "只有一個是老實人";
     case "is-knight": return claim.whoName+"是老實人";
     case "is-knave": return claim.whoName+"是大話王";
+    case "same-pair": return claim.whoNames[0]+"和"+claim.whoNames[1]+"是同一種人";
     default: return "這句話的內容成立";
   }
 }
@@ -230,12 +268,15 @@ function contentWhenFalse(claim, person){
   switch(claim&&claim.type){
     case "self-knave": return person.name+"不是大話王，也就是老實人";
     case "self-knight": return person.name+"不是老實人，也就是大話王";
-    case "all-knave": return "不是兩個人都是大話王，也就是至少有一個人是老實人";
-    case "all-knight": return "不是兩個人都是老實人，也就是至少有一個人是大話王";
-    case "same": return "兩個人不是同一種人";
-    case "diff": return "兩個人不是不同種人，也就是同一種人";
+    case "all-knave": return "不是大家都是大話王，也就是至少有一個人是老實人";
+    case "all-knight": return "不是大家都是老實人，也就是至少有一個人是大話王";
+    case "same": return "不是同一種人";
+    case "diff": return "不是不同種人，也就是同一種人";
+    case "exactly-one-knave": return "不是只有一個是大話王";
+    case "exactly-one-knight": return "不是只有一個是老實人";
     case "is-knight": return claim.whoName+"不是老實人，也就是大話王";
     case "is-knave": return claim.whoName+"不是大話王，也就是老實人";
+    case "same-pair": return claim.whoNames[0]+"和"+claim.whoNames[1]+"不是同一種人";
     default: return "這句話的內容不成立";
   }
 }
@@ -248,12 +289,15 @@ function implyTrueShort(claim, person){
   switch(claim.type){
     case "self-knave": return person.name+"是大話王";
     case "self-knight": return person.name+"是老實人";
-    case "all-knave": return "兩人都是大話王";
-    case "all-knight": return "兩人都是老實人";
-    case "same": return "兩人同一種";
-    case "diff": return "兩人不同種";
+    case "all-knave": return "大家都是大話王";
+    case "all-knight": return "大家都是老實人";
+    case "same": return "同一種人";
+    case "diff": return "不同種人";
+    case "exactly-one-knave": return "只有一個是大話王";
+    case "exactly-one-knight": return "只有一個是老實人";
     case "is-knight": return claim.whoName+"是老實人";
     case "is-knave": return claim.whoName+"是大話王";
+    case "same-pair": return claim.whoNames[0]+"和"+claim.whoNames[1]+"同一種";
     case "fact": return "這句在現實裏成立";
     default: return "內容成立";
   }
@@ -263,12 +307,15 @@ function implyFalseShort(claim, person){
   switch(claim.type){
     case "self-knave": return person.name+"是老實人";
     case "self-knight": return person.name+"是大話王";
-    case "all-knave": return "不是兩人都是大話王";
-    case "all-knight": return "不是兩人都是老實人";
-    case "same": return "兩人不是同一種";
-    case "diff": return "兩人是同一種";
+    case "all-knave": return "不是大家都是大話王";
+    case "all-knight": return "不是大家都是老實人";
+    case "same": return "不是同一種人";
+    case "diff": return "是同一種人";
+    case "exactly-one-knave": return "不是只有一個是大話王";
+    case "exactly-one-knight": return "不是只有一個是老實人";
     case "is-knight": return claim.whoName+"是大話王";
     case "is-knave": return claim.whoName+"是老實人";
+    case "same-pair": return claim.whoNames[0]+"和"+claim.whoNames[1]+"不同種";
     case "fact": return "這句在現實裏不正確";
     default: return "內容不成立";
   }
@@ -415,13 +462,13 @@ function buildHintSteps(p){
   }
   const speaker=p.people.find(x=>x.said)||p.people[0];
   const steps=[assumeHint(p, speaker, "knight"), assumeHint(p, speaker, "knave")];
-  const other=p.people.find(x=>x.id!==speaker.id && x.said);
-  if(other){
+  const others=p.people.filter(x=>x.id!==speaker.id && x.said);
+  if(others.length){
     const visual={
       kind:"note",
       lab:"別忘了",
-      main:other.name+"也說了話",
-      sub:"「"+other.said+"」→ 真假要和他／她的身份一齊對得上"
+      main:others.map(x=>x.name).join("、")+"也說了話",
+      sub:others.map(x=>x.name+"：「"+x.said+"」").join("；")+" → 真假要和身份一齊對得上"
     };
     steps.push({
       text:flatText(visual),
@@ -586,7 +633,9 @@ function renderList(){
   const el=$("doneList");el.innerHTML="";
   listForLevel().forEach((p,i)=>{
     const s=document.createElement("span");
-    s.textContent=(i+1)+". "+(p.kind==="guide"?"導引":p.people.map(x=>x.name).join("、"));
+    const label=p.kind==="guide"?"導引":(p.kind==="challenge3"?"三人挑戰・":"")+p.people.map(x=>x.name).join("、");
+    s.textContent=(i+1)+". "+label;
+    if(p.kind==="challenge3") s.classList.add("chal");
     if(state.best[p.id]) s.classList.add("ok");
     if(p.id===state.id) s.style.outline="3px solid #2563eb";
     s.style.cursor="pointer";s.onclick=()=>load(p.id);
@@ -674,12 +723,15 @@ function renderGuide(p){
 
 function renderPuzzle(p){
   if(p.guide) return renderGuide(p);
+  const chal=p.kind==="challenge3";
+  const badge=chal?`<div class="badge">三人挑戰</div> <span class="badge-chal">加深題</span>`:`<div class="badge">${p.title}</div>`;
+  const whoCls=p.people.length>=3?"who who-3":"who";
   return `<div class="panel">
-    <div class="badge">${p.title}</div>
+    ${badge}
     <h2>他們是老實人還是大話王？</h2>
     <p>先在心裏（或學習單）寫下假設，再點選。提示只幫你按步推理，不會直接告訴答案。</p>
     ${countRuleHTML()}
-    <div class="who">${p.people.map(personCard).join("")}</div>
+    <div class="${whoCls}">${p.people.map(personCard).join("")}</div>
     <div class="btn-row">
       <button class="btn btn-primary" id="checkBtn">✅ 檢查推理</button>
       <button class="btn btn-yellow" id="hintBtn">💡 提示（不給答案）</button>
@@ -789,7 +841,7 @@ function openTeacher(){
   <p>學生頁：「我能夠用有系統的方法推理：逐一假設，檢查會不會說不通，找出唯一答案。」</p>
   <h3>任務目的（學生頁）</h3>
   <p>根據他們說的話，分析每一個人是老實人還是大話王。</p>
-  <ul><li>分清「若這句為真／為假會怎樣」。</li><li>初步認識：先假設，推出矛盾就排除（簡單反證法）。</li><li>全部同學走同一條由淺入深路徑；題目只談身份，不用世界事實句子。</li></ul>
+  <ul><li>分清「若這句為真／為假會怎樣」。</li><li>初步認識：先假設，推出矛盾就排除（簡單反證法）。</li><li>全部同學走同一條由淺入深路徑（導引 → 兩人題 → 三人挑戰 → 出題）；不分層、不先選難度。</li><li>題目只談身份，不用世界事實句子。兩人題邏輯互不等價（不是只換名或對調發言）。三人題每人皆有發言，且只有一組說得通。</li></ul>
   <h3>數學在哪裏？（學生卡）</h3>
   <p>學生頁底部固定顯示：『你用「先假設，再檢查說不說得通」找出唯一答案。數學家證明時，也常用這種假設和檢驗的方法。』</p>
   <h3>課堂討論後可延伸（只給老師）</h3>
@@ -811,6 +863,11 @@ if(isTeacherMode()) openTeacher();
 
 
 
+
+
+
+
+
 (function selfTest(){
   if(!/(?:^|[?&])selftest=1(?:&|$)/.test(location.search||"")) return;
   const lines=[];
@@ -820,35 +877,125 @@ if(isTeacherMode()) openTeacher();
   ok("mission one-liner", !!(mission && mission.textContent.trim()==="根據他們說的話，分析每一個人是老實人還是大話王。"));
   ok("back hidden", $("backHub") && $("backHub").classList.contains("hidden"));
   ok("no level buttons", !document.querySelector(".levels, button.lv"));
+  ok("no 支援／基本／挑戰三層", !/支援層|基本層|挑戰層/.test(document.body.innerText) && !document.querySelector('[data-l="support"],[data-l="challenge"]'));
   ok("no 香港在南極", !PUZZLES.some(p=>p.people.some(x=>(x.said||"").indexOf("香港在南極")!==-1)));
-  ok("no week/triangle facts", !PUZZLES.some(p=>p.people.some(x=>/一個星期|三角形|二十四小時/.test(x.said||""))));
-  ok("single path puzzle count", PUZZLES.length>=8);
-  ok("math-where", $("mathWhere") && $("mathWhere").innerText.indexOf("數學在哪裏？")!==-1);
+  ok("no week/triangle facts", !PUZZLES.some(p=>p.people.some(x=>/一個星期|三角形|二十四小時|香港在南極/.test(x.said||""))));
+  ok("has guide", !!PUZZLES.find(p=>p.guide));
+  ok("has 3-person challenges", PUZZLES.filter(p=>p.kind==="challenge3"&&p.people.length===3).length>=2);
+  ok("3-person all speak", PUZZLES.filter(p=>p.kind==="challenge3").every(p=>p.people.every(x=>!!x.said)));
+  ok("only one silent-partner puzzle", PUZZLES.filter(p=>!p.guide&&p.people.some(x=>!x.said)).length===1);
+  // structural fingerprint: avoid duplicate claim-type multisets among 2-person solvable puzzles
+  function fp(p){
+    return p.people.map(x=>{
+      const c=claimOf(x,p.people);
+      if(!c) return "silent";
+      if(c.type==="is-knight"||c.type==="is-knave") return c.type+":"+c.whoId;
+      if(c.type==="same-pair") return "same-pair:"+c.whoIds.join(",");
+      return c.type;
+    }).join("|");
+  }
+  const two=PUZZLES.filter(p=>!p.guide&&p.people.length===2);
+  const fps=two.map(fp);
+  ok("no duplicate 2-person logic fingerprint", new Set(fps).size===fps.length, fps.join(" ; "));
+  function canonType(c, n){
+    if(!c) return {type:"silent"};
+    if(n===2 && (c.type==="exactly-one-knave"||c.type==="exactly-one-knight"||c.type==="diff")) return {type:"xor"};
+    if(c.type==="same-pair"){
+      const ids=c.whoIds.slice().sort();
+      return {type:"same-pair", whoIds:ids};
+    }
+    return {type:c.type, whoId:c.whoId||null};
+  }
+  function flipType(c){
+    const map={ "all-knave":"all-knight","all-knight":"all-knave","is-knight":"is-knave","is-knave":"is-knight","self-knight":"self-knave","self-knave":"self-knight","exactly-one-knave":"exactly-one-knight","exactly-one-knight":"exactly-one-knave" };
+    const t=map[c.type]||c.type;
+    return Object.assign({}, c, {type:t});
+  }
+  function remapClaim(c, oldToNew){
+    if(!c) return null;
+    const out=Object.assign({}, c);
+    if(out.whoId) out.whoId=oldToNew[out.whoId];
+    if(out.whoIds) out.whoIds=out.whoIds.map(id=>oldToNew[id]);
+    return out;
+  }
+  function permutePeople(p, order, doFlip){
+    const oldToNew={};
+    order.forEach((oldI, newI)=>{ oldToNew[p.people[oldI].id] = String(newI); });
+    return order.map((oldI, newI)=>{
+      const person=p.people[oldI];
+      let c=claimOf(person, p.people);
+      c=remapClaim(c, oldToNew);
+      if(doFlip && c) c=flipType(c);
+      return JSON.stringify(canonType(c, p.people.length));
+    }).join("||");
+  }
+  function permutations(n){
+    const arr=[...Array(n).keys()], out=[];
+    const rec=(k)=>{
+      if(k===n){out.push(arr.slice());return;}
+      for(let i=k;i<n;i++){ [arr[k],arr[i]]=[arr[i],arr[k]]; rec(k+1); [arr[k],arr[i]]=[arr[i],arr[k]]; }
+    };
+    rec(0); return out;
+  }
+  function formSet(p, withPolarity){
+    const n=p.people.length, set=new Set();
+    permutations(n).forEach(ord=>{
+      set.add(permutePeople(p, ord, false));
+      if(withPolarity) set.add(permutePeople(p, ord, true));
+    });
+    return set;
+  }
+  function shareForm(a,b,withPolarity){
+    const A=formSet(a,withPolarity);
+    for(const f of formSet(b,withPolarity)){ if(A.has(f)) return true; }
+    return false;
+  }
+  const playable=PUZZLES.filter(p=>!p.guide);
+  const swapHits=[];
+  const polHits=[];
+  for(let i=0;i<playable.length;i++){
+    for(let j=i+1;j<playable.length;j++){
+      const a=playable[i], b=playable[j];
+      if(shareForm(a,b,false)) swapHits.push(a.id+"~"+b.id);
+      else if(shareForm(a,b,true)){
+        const pair=[a.id,b.id].sort().join("~");
+        if(pair!=="p6~p7") polHits.push(a.id+"~"+b.id+" (極性)");
+      }
+    }
+  }
+  ok("no rename/swap isomorphism on path", swapHits.length===0, swapHits.join(", ")||"none");
+  ok("no unexpected polarity isomorphism (p6~p7 聲明與解不同，已保留)", polHits.length===0, polHits.join(", ")||"none");
+  ok("p2 not swap-iso to p6", !shareForm(PUZZLES.find(x=>x.id==="p2"), PUZZLES.find(x=>x.id==="p6"), false));
+  ok("p2 not swap-iso to p7", !shareForm(PUZZLES.find(x=>x.id==="p2"), PUZZLES.find(x=>x.id==="p7"), false));
+  ok("p2 uses exactly-one claim", PUZZLES.find(x=>x.id==="p2").people.some(person=> (claimOf(person, PUZZLES.find(x=>x.id==="p2").people)||{}).type==="exactly-one-knave" || (claimOf(person, PUZZLES.find(x=>x.id==="p2").people)||{}).type==="exactly-one-knight"));
+  ok("single path puzzle count", PUZZLES.length>=10);
+  ok("math-where", $("mathWhere") && $("mathWhere").innerText.indexOf("數學在哪裏")!==-1);
   const guide=PUZZLES.find(x=>x.guide);
   const steps=buildHintSteps(guide);
   ok("guide has 3 steps", steps.length===3);
-  ok("guide steps are visual", steps.every(s=>s.visual));
-  const longOld="請看看這句話說了小安自己是什麼，和「小安是老實人」這個假設一致嗎？如果已經不一致，這條假設就說不通。";
-  const html1=renderVisualHint(steps[0]);
-  const html2=renderVisualHint(steps[1]);
-  ok("no old long paragraph in visual1", html1.indexOf(longOld)===-1);
-  ok("no old long paragraph in visual2", html2.indexOf(longOld)===-1);
-  ok("visual has 3 cards", (html1.match(/vcard/g)||[]).length>=3);
-  ok("visual shows 假設", html1.indexOf("假設")!==-1);
-  ok("visual shows 這句話", html1.indexOf("這句話")!==-1);
-  ok("visual shows 一致嗎", html1.indexOf("一致嗎")!==-1);
-  ok("knight assume says 說不通", html1.indexOf("說不通")!==-1);
-  ok("knave assume says 說不通", html2.indexOf("說不通")!==-1);
+  ok("guide steps are visual", steps.every(s=>s.visual&&(s.visual.kind==="assume-check"||s.visual.kind==="guide-end")));
+  const longOld="如果小安是老實人，他永遠說真話，那麼「我是大話王」就會變成真話，等於承認自己是大話王，這和「老實人」矛盾。";
+  ok("no old long paragraph in visual1", flatText(steps[0].visual).indexOf(longOld)===-1);
+  ok("no old long paragraph in visual2", flatText(steps[1].visual).indexOf(longOld)===-1);
+  ok("visual has 3 cards", (steps[0].visual.cards||[]).length===3);
+  ok("visual shows 假設", steps[0].visual.cards[0].lab.indexOf("假設")!==-1);
+  ok("visual shows 這句話", steps[0].visual.cards[1].lab.indexOf("這句話")!==-1);
+  ok("visual shows 一致嗎", steps[0].visual.cards[2].lab.indexOf("一致嗎")!==-1);
+  ok("knight assume says 說不通", (steps[0].visual.cards[2].result||"").indexOf("說不通")!==-1);
+  ok("knave assume says 說不通", (steps[1].visual.cards[2].result||"").indexOf("說不通")!==-1);
   ok("guide end visual", steps[2].visual.kind==="guide-end");
-  // support puzzle feedback visual
   const s1=PUZZLES.find(x=>x.id==="p1");
   const badAs={a:"knight",b:"knight"};
   const fbHTML=mismatchVisualHTML(s1,badAs);
   ok("mismatch visual cards", fbHTML.indexOf("vcard")!==-1);
   ok("mismatch no long knight paragraph", fbHTML.indexOf("應該說真話，可是")===-1);
-  // short prompts remain short
-  ok("choose-all prompt short", true);
-  // click through guide hints in DOM
+  const c1=PUZZLES.find(x=>x.id==="c1");
+  const cSteps=buildHintSteps(c1);
+  ok("3p hint has assume-check", cSteps[0].visual&&cSteps[0].visual.kind==="assume-check");
+  ok("3p hint 3 cards", (cSteps[0].visual.cards||[]).length===3);
+  ok("3p hint mentions other speakers", cSteps.some(s=>s.visual&&s.visual.kind==="note"&&/小強|小芬/.test(s.visual.main+s.visual.sub)));
+  const pair=parseClaim("小星和小雲是同一種人。", {id:"a",name:"小月"}, c1?PUZZLES.find(x=>x.id==="c3").people:[]);
+  ok("pair-same parses", !!(pair&&pair.type==="same-pair"));
   load("t0");
   state.hint=0;
   render();
@@ -858,6 +1005,12 @@ if(isTeacherMode()) openTeacher();
   ok("DOM after hint2 has 2 visual blocks", document.querySelectorAll("#guideSteps .vhint, #guideSteps .vnote").length>=2);
   $("hintBtn").click();
   ok("DOM after hint3 has guide-end", !!document.querySelector("#guideSteps .vnote"));
+  load("c1");
+  render();
+  ok("DOM 3 person cards", document.querySelectorAll(".person").length===3);
+  ok("DOM challenge badge", document.body.innerText.indexOf("三人挑戰")!==-1);
+  $("hintBtn").click();
+  ok("DOM 3p hint vhint", !!document.querySelector("#main .vhint, .vhint"));
   const studentClone=document.body.cloneNode(true);
   studentClone.querySelectorAll("script,style,#ov,#selftestOut").forEach(el=>el.remove());
   const studentText=studentClone.innerText;
