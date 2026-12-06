@@ -59,14 +59,10 @@
   </div>
   <div class="mission">
     <div class="lab">任務目的</div>
-    <p>① 用一個移位數字，把一個英文字變成秘密暗號。支援層不用自己選，已鎖定為 +3。<br>② 用同一個數字，把暗號變回原來的字。也可以和同學交換暗號再互變。<br>兩項都做對一次，就算完成。只用英文字母，不要用中文。</p>
+    <p>① 用一個移位數字，把一個英文字變成秘密暗號（可先用 +3）。<br>② 用同一個數字，把暗號變回原來的字。也可以和同學交換暗號再互變。<br>③ 由淺入深完成各分頁任務。只用英文字母，不要用中文。</p>
   </div>
 
-  <div class="levels" id="levels">
-    <button class="lv on" data-l="support">🌱 支援（鑰匙 +3、短詞）</button>
-    <button class="lv" data-l="basic">⭐ 基本（加密＋解密）</button>
-    <button class="lv" data-l="challenge">🔥 挑戰（較長詞／未知鑰匙）</button>
-  </div>
+  <p class="msg hint" id="pathNote">由淺入深任務：① 轉盤 → ② 加密 → ③ 解密 → ④ 交換 → ⑤ 未知鑰匙 → ⑥ 豬圈延伸。全部同學走同一條路徑。</p>
   <div class="tabs" id="tabs" role="tablist" aria-label="練習分頁"></div>
   <p class="progress" id="progress" role="status" aria-live="polite" aria-atomic="true"></p>
   <div id="main"></div>
@@ -107,12 +103,13 @@ function hanWarn(){return `<div class="warn-han">凱撒密碼只處理 26 個大
 
 function renderTabs(){
   const tabs=[
-    {id:"wheel",n:"轉盤與對照表"},
-    {id:"enc",n:"① 加密練習"},
-    {id:"dec",n:"② 解密練習"},
-    {id:"swap",n:"交換密文"}
+    {id:"wheel",n:"① 轉盤"},
+    {id:"enc",n:"② 加密"},
+    {id:"dec",n:"③ 解密"},
+    {id:"swap",n:"④ 交換"},
+    {id:"unknown",n:"⑤ 未知鑰匙"},
+    {id:"pigpen",n:"⑥ 豬圈延伸"}
   ];
-  if(state.level==="challenge") tabs.push({id:"unknown",n:"未知鑰匙"},{id:"pigpen",n:"豬圈延伸"});
   const el=$("tabs");el.innerHTML="";
   tabs.forEach(t=>{
     const b=document.createElement("button");
@@ -128,7 +125,7 @@ function renderTabs(){
 }
 
 function shiftButtons(lock){
-  const can=!(lock&&state.level==="support");
+  const can=true;
   return `<div class="shift-box">
     <button class="btn" id="shMinus" ${can?"":"disabled"}>−</button>
     <div>鑰匙 <span class="n" id="shN">+${state.shift}</span></div>
@@ -189,7 +186,7 @@ function practiceView(kind){
   return `<div class="panel">
     <h2>${title}</h2>
     <p>請先用紙筆或轉盤仔細想想，把答案填進空格，再按「核對」。不要還未想就看答案。</p>
-    ${state.level==="support"||true?shiftButtons(isEnc||state.level!=="challenge"):""}
+    ${shiftButtons(false)}
     <div class="lab">${srcLabel}</div>
     <div class="src">${src.split("").join(" ")}</div>
     <div class="lab">${dstLabel}</div>
@@ -208,7 +205,7 @@ function practiceView(kind){
 function renderWheel(){
   return `<div class="panel">
     <h2>轉盤與對照表</h2>
-    <p>旋轉鑰匙（移位格數），看每個明文字母會變成哪個密文。支援層建議先固定 <b>+3</b>。</p>
+    <p>旋轉鑰匙（移位格數），看每個明文字母會變成哪個密文。建議先固定 <b>+3</b> 練習。</p>
     ${shiftButtons(false)}
     <div class="wheel-wrap">${drawWheel()}<div class="legend">${tableHtml()}</div></div>
     <p class="msg">例如鑰匙 +3：A→D、B→E、X→A（到了 Z 會循環回 A）。加密是明文→密文；解密用同一把鑰匙，反向找回明文。</p>
@@ -234,7 +231,6 @@ function clearSwapFields(){
 }
 function bindSwapShift(keep){
   const bump=d=>{
-    if(state.level==="support") return;
     state.shift=Math.max(1,Math.min(25,state.shift+d));
     if($("shN")) $("shN").textContent="+"+state.shift;
     if(keep){
@@ -281,7 +277,7 @@ function renderSwapStep(){
     host.innerHTML=swapStepsHtml(cur);
   }
   if(swap.phase===1){
-    const hideOpt=state.level==="challenge"?`<label class="hidekey-opt"><input type="checkbox" id="swapHideKey"${swap.hideKey?" checked":""}> 交給同學 B 時不顯示鑰匙（未知鑰匙）</label>`:"";
+    const hideOpt=`<label class="hidekey-opt"><input type="checkbox" id="swapHideKey"${swap.hideKey?" checked":""}> 交給同學 B 時不顯示鑰匙（未知鑰匙）</label>`;
     box.innerHTML=`${hanWarn()}
       <label class="lab">同學 A：輸入原來的字（短英文單詞）</label>
       <input id="swapPlain" type="text" maxlength="16" placeholder="例如 HELLO" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -308,7 +304,7 @@ function renderSwapStep(){
       state.doneEnc=true;updateProgress();renderSwapStep();
     };
   }else if(swap.phase===2){
-    const hideOpt=state.level==="challenge"?`<label class="hidekey-opt"><input type="checkbox" id="swapHideKey"${swap.hideKey?" checked":""}> 交給同學 B 時不顯示鑰匙（未知鑰匙）</label>`:"";
+    const hideOpt=`<label class="hidekey-opt"><input type="checkbox" id="swapHideKey"${swap.hideKey?" checked":""}> 交給同學 B 時不顯示鑰匙（未知鑰匙）</label>`;
     box.innerHTML=`${hideOpt}
       <p>暗號已核對正確。請先按「遮住，交給同學 B」，才把 iPad 交給同學。</p>
       <div class="lab">原來的字（只有同學 A 看得到，遮住後會清走）</div>
@@ -441,10 +437,10 @@ function renderPigpen(){
 }
 
 function pickWord(){
-  const list=WORDS[state.level]||WORDS.basic;
+  const list=(state.mode==="unknown"||state.mode==="pigpen")?WORDS.challenge:(state.mode==="wheel")?WORDS.support:WORDS.basic;
   let w=list[Math.floor(Math.random()*list.length)];
   if(state.mode==="dec"){
-    const sh=state.level==="support"?3:state.shift;
+    const sh=state.shift;
     state.shift=sh;
     state.secret=caesar(w,sh,false).out;
     state._plain=w;
@@ -453,7 +449,6 @@ function pickWord(){
     if(sh===7&&Math.random()<0.5) {/* still allowed, just not default tool shift */}
     state._plain=w;state._trueShift=sh;state.secret=caesar(w,sh,false).out;state.shift=1;
   }else{
-    if(state.level==="support") state.shift=3;
     state.secret=w;state._plain=w;
   }
   state.slots=Array(state.secret.length).fill("");
@@ -548,7 +543,6 @@ function updateProgress(){
 }
 
 function render(){
-  if(state.level==="support") state.shift=3;
   renderTabs();
   const main=$("main");
   if(state.mode==="wheel"){main.innerHTML=renderWheel();bindShift();}
@@ -588,14 +582,15 @@ function openTeacher(){
   <h3>學習目標</h3>
   <p>學生頁：「我能夠發現和運用規律，把資料按規則轉換，再按相反方向還原。」</p>
   <h3>任務目的（學生頁）</h3>
-  <p>① 用一個移位數字，把一個英文字變成秘密暗號。支援層不用自己選，已鎖定為 +3。<br>② 用同一個數字，把暗號變回原來的字。也可以和同學交換暗號再互變。<br>兩項都做對一次，就算完成。只用英文字母，不要用中文。</p>
+  <p>① 用一個移位數字，把一個英文字變成秘密暗號（可先用 +3）。<br>② 用同一個數字，把暗號變回原來的字。也可以和同學交換暗號再互變。<br>③ 由淺入深完成各分頁任務。只用英文字母，不要用中文。</p>
   <ul><li>能說出：加密＝按約定規則把明文變成密文；解密＝用同一把鑰匙還原。</li>
-  <li>每對都要親手做一次加密、一次解密（可用「交換密文」）。交換時，同學 A 核對暗號正確後須按「遮住，交給同學 B」，原字會從畫面及其他分頁清走，只留下暗號；支援／基本會顯示鑰匙，挑戰層可選「不顯示鑰匙（未知鑰匙）」。同學 B 核對答對才計「解密一次」；按「揭曉」可看原字但不計入進度。可按「重新開始」換角色。</li>
+  <li>每對都要親手做一次加密、一次解密（可用「交換密文」）。交換時，同學 A 核對暗號正確後須按「遮住，交給同學 B」，原字會從畫面及其他分頁清走，只留下暗號。④ 交換會顯示鑰匙；⑤ 未知鑰匙任務則不顯示鑰匙。同學 B 核對答對才計「解密一次」；按「揭曉」可看原字但不計入進度。可按「重新開始」換角色。</li>
   <li>只處理 26 個大寫拉丁字母；不可直接加密漢字。</li></ul>
-  <h3>分層</h3>
-  <ul><li>支援：鎖鑰匙 +3，詞長約 3–4，對照表常駐。</li>
-  <li>基本：獨立加密一詞、解密一詞或交換密文。</li>
-  <li>挑戰：較長詞；或「未知鑰匙」——學生自行改移位，<b>沒有「試遍 25 種」按鈕</b>。豬圈只作延伸。</li></ul>
+  <h3>由淺入深任務（不分層）</h3>
+  <ul><li>① 轉盤與對照表（可先用 +3）。</li>
+  <li>②③ 加密／解密短詞；④ 交換密文。</li>
+  <li>⑤ 未知鑰匙——學生自行改移位，<b>沒有「試遍 25 種」按鈕</b>。</li>
+  <li>⑥ 豬圈只作較後延伸，不是獨立挑戰層。</li></ul>
   <h3>設計取捨</h3>
   <p>練習模式不會一邊打字一邊自動跳答案，必須先填再核對。核對錯誤時只標出個別字母，不一次公布整詞。</p>
   <h3>建議教法</h3>
@@ -607,19 +602,12 @@ function openTeacher(){
   <h3>全班密語彩蛋（學生頁看不到）</h3>
   <p>明文 WELCOME，鑰匙 +3，密文 <b>${caesar("WELCOME",3,false).out}</b>。</p>
   <h3>核對用詞庫</h3>
-  <p>支援：${WORDS.support.join("、")}。基本：${WORDS.basic.join("、")}。挑戰：${WORDS.challenge.join("、")}。</p>
+  <p>短詞：${WORDS.support.join("、")}。常用：${WORDS.basic.join("、")}。較長：${WORDS.challenge.join("、")}。</p>
   <div class="row btn-row"><button class="btn big" id="tClose">關閉</button></div></div>`);
   $("tClose").onclick=closeCard;
 }
 
-document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{
-  state.level=b.dataset.l;
-  document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x===b));
-  if(state.level==="support") state.shift=3;
-  if(state.mode==="unknown"||state.mode==="pigpen"){if(state.level!=="challenge") state.mode="enc";}
-  resetSwap();
-  pickWord();render();
-});
+/* 不分層：以分頁由淺入深 */
 $("teacherBtn").onclick=openTeacher;
 pickWord();render();
 if(isTeacherMode()) openTeacher();

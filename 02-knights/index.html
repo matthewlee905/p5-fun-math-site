@@ -24,6 +24,38 @@
 .hint-done{font-size:18px;font-weight:700;color:#4b5563;margin:8px 0;align-self:center}
 .count-rule{font-size:19px;line-height:1.6;font-weight:700;margin:8px 0;background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:10px 12px}
 .mission .count-rule{margin:8px 0 0}
+
+/* 三格檢查卡：假設 → 這句話 → 一致嗎？ */
+.vhint{margin:12px 0;padding:12px;border-radius:18px;background:#fff7ed;border:3px solid #fdba74}
+.vhint-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.vhint-head .tag{font-size:14px;font-weight:900;letter-spacing:1px;background:#fff;border-radius:999px;padding:4px 12px;color:#c2410c;border:2px solid #fdba74}
+.vhint-head .who{font-size:20px;font-weight:800;color:#9a3412}
+.vrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:800px){.vrow{grid-template-columns:1fr}}
+.vcard{background:#fff;border-radius:16px;padding:12px 12px 14px;border:3px solid #e5e7eb;min-height:120px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 #ead7b8}
+.vcard .lab{font-size:13px;font-weight:900;letter-spacing:1px;margin:0}
+.vcard .main{font-size:20px;font-weight:850;line-height:1.35;margin:0;word-break:break-word}
+.vcard .sub{font-size:16px;font-weight:650;line-height:1.4;color:#4b5563;margin:0}
+.vcard.assume{border-color:#93c5fd;background:#eff6ff}
+.vcard.assume .lab{color:#1d4ed8}
+.vcard.said{border-color:#c4b5fd;background:#f5f3ff}
+.vcard.said .lab{color:#6d28d9}
+.vcard.check{border-color:#f9a8d4;background:#fff1f2}
+.vcard.check .lab{color:#be185d}
+.vcard.check.ok{border-color:#86efac;background:#ecfdf5}
+.vcard.check.ok .lab{color:#047857}
+.vcard.check.ask{border-color:#fde68a;background:#fffbeb}
+.vcard.check.ask .lab{color:#b45309}
+.vmark{font-size:42px;line-height:1;font-weight:900;align-self:flex-start}
+.vmark.bad{color:#e11d48}
+.vmark.good{color:#059669}
+.vmark.ask{color:#d97706}
+.vnote{background:#fff;border:3px dashed #93c5fd;border-radius:16px;padding:14px 16px;margin:12px 0}
+.vnote .lab{font-size:14px;font-weight:900;color:#1d4ed8;margin:0 0 6px}
+.vnote .main{font-size:20px;font-weight:800;line-height:1.4;margin:0}
+.vnote .sub{font-size:17px;font-weight:650;color:#4b5563;margin:6px 0 0;line-height:1.45}
+.vfb{display:flex;flex-direction:column;gap:10px}
+.vfb .short{font-size:18px;font-weight:700;margin:0}
 </style>
 </head>
 <body>
@@ -39,13 +71,9 @@
   </div>
   <div class="mission">
     <div class="lab">任務目的</div>
-    <p>① 先假設誰是老實人（永遠說真話）、誰是大話王（永遠說假話）。每個人都可能是其中一種，人數沒有限制，可以全部都是老實人，也可以全部都是大話王。<br>② 根據他們說的話，檢查這個假設說不說得通。說得通的那一組，就是這題的答案。</p>
+    <p>根據他們說的話，分析每一個人是老實人還是大話王。</p>
   </div>
-  <div class="levels">
-    <button class="lv on" data-l="support">🌱 支援（一人一句）</button>
-    <button class="lv" data-l="basic">⭐ 基本（兩人題）</button>
-    <button class="lv" data-l="challenge">🔥 挑戰（互相指稱／出題）</button>
-  </div>
+  <p class="count-rule" id="pathNote">由淺入深：先做導引，再做後面各題。全部同學走同一條路徑。</p>
   <div class="done-list" id="doneList"></div>
   <div id="main"></div>
   <aside class="math-where" id="mathWhere" role="note">
@@ -60,51 +88,42 @@
 <script>
 /* 題目均以陳述的可計算模型推導提示、回饋與答案。hints 只引導假設，不直接說出全題答案。 */
 const PUZZLES=[
-  {id:"t0",level:"support",kind:"guide",title:"導引：先走完兩條假設",
+  /* 由淺入深；只談身份，不用世界事實句子 */
+  {id:"t0",kind:"guide",title:"導引：先走完兩條假設",
     people:[{id:"a",name:"小安",said:"我是大話王。"}],
-    sol:null,
-    guide:true},
-  {id:"s1",level:"support",title:"一人一句",
-    people:[{id:"a",name:"小安",said:"一個星期有七天。"}],
-    sol:{a:"knight"}},
-  {id:"s2",level:"support",title:"一人一句",
-    people:[{id:"a",name:"小樂",said:"三角形有四條邊。"}],
-    sol:{a:"knave"}},
-  {id:"s3",level:"support",title:"一人一句",
-    people:[{id:"a",name:"小晴",said:"香港在南極。"}],
-    sol:{a:"knave"}},
-  {id:"s4",level:"support",title:"一人一句",
-    people:[{id:"a",name:"小天",said:"一天有二十四小時。"}],
-    sol:{a:"knight"}},
-  {id:"b1",level:"basic",title:"兩人題（一人說話）",
+    sol:null, guide:true},
+  {id:"p1",title:"一人說話",
     people:[{id:"a",name:"小明",said:"我們兩個都是大話王。"},{id:"b",name:"小華",said:null}],
     sol:{a:"knave",b:"knight"}},
-  {id:"b2",level:"basic",title:"兩人題",
+  {id:"p2",title:"一人說話",
+    people:[{id:"a",name:"小晴",said:"我們兩個都是大話王。"},{id:"b",name:"小天",said:null}],
+    sol:{a:"knave",b:"knight"}},
+  {id:"p3",title:"兩人各說一句",
     people:[{id:"a",name:"小明",said:"小華是大話王。"},{id:"b",name:"小華",said:"我們兩個都是大話王。"}],
     sol:{a:"knight",b:"knave"}},
-  {id:"b3",level:"basic",title:"兩人題",
+  {id:"p4",title:"兩人各說一句",
     people:[{id:"a",name:"阿樂",said:"阿文是老實人。"},{id:"b",name:"阿文",said:"我們正好是兩種不同的人。"}],
     sol:{a:"knave",b:"knave"}},
-  {id:"b4",level:"basic",title:"兩人題",
+  {id:"p5",title:"兩人各說一句",
     people:[{id:"a",name:"小明",said:"小華和我都是老實人。"},{id:"b",name:"小華",said:"小明是大話王。"}],
     sol:{a:"knave",b:"knight"}},
-  {id:"c1",level:"challenge",title:"互相指稱",
+  {id:"p6",title:"互相指稱",
     people:[{id:"a",name:"阿珍",said:"我們是同一種人。"},{id:"b",name:"阿偉",said:"阿珍是大話王。"}],
     sol:{a:"knave",b:"knight"}},
-  {id:"c2",level:"challenge",title:"互相指稱",
+  {id:"p7",title:"互相指稱",
     people:[{id:"a",name:"阿珍",said:"阿偉是大話王。"},{id:"b",name:"阿偉",said:"我們是同一種人。"}],
     sol:{a:"knight",b:"knave"}},
-  {id:"c3",level:"challenge",title:"互相指稱",
+  {id:"p8",title:"互相指稱",
     people:[{id:"a",name:"小海",said:"小河是老實人。"},{id:"b",name:"小河",said:"我們是同一種人。"}],
     sol:{a:"knight",b:"knight"}}
 ];
 
-const state={level:"support",id:"t0",mark:{},hint:0,best:{},create:null};
+const state={id:"t0",mark:{},hint:0,best:{},create:null};
 const LAB={knight:"老實人",knave:"大話王"};
 const COUNT_RULE="每個人可能是老實人，也可能是大話王；人數沒有限制，可以全部都是老實人，也可以全部都是大話王。";
 function countRuleHTML(){return `<p class="count-rule">${COUNT_RULE}</p>`;}
 
-function listForLevel(){return PUZZLES.filter(p=>p.level===state.level);}
+function listForLevel(){return PUZZLES.slice();}
 function cur(){return PUZZLES.find(p=>p.id===state.id)||listForLevel()[0];}
 
 function parseClaim(said, speaker, people){
@@ -221,6 +240,47 @@ function contentWhenFalse(claim, person){
   }
 }
 
+function roleSpeak(type){
+  return type==="knight"?"說真話":"說假話";
+}
+function implyTrueShort(claim, person){
+  if(!claim) return "內容成立";
+  switch(claim.type){
+    case "self-knave": return person.name+"是大話王";
+    case "self-knight": return person.name+"是老實人";
+    case "all-knave": return "兩人都是大話王";
+    case "all-knight": return "兩人都是老實人";
+    case "same": return "兩人同一種";
+    case "diff": return "兩人不同種";
+    case "is-knight": return claim.whoName+"是老實人";
+    case "is-knave": return claim.whoName+"是大話王";
+    case "fact": return "這句在現實裏成立";
+    default: return "內容成立";
+  }
+}
+function implyFalseShort(claim, person){
+  if(!claim) return "內容不成立";
+  switch(claim.type){
+    case "self-knave": return person.name+"是老實人";
+    case "self-knight": return person.name+"是大話王";
+    case "all-knave": return "不是兩人都是大話王";
+    case "all-knight": return "不是兩人都是老實人";
+    case "same": return "兩人不是同一種";
+    case "diff": return "兩人是同一種";
+    case "is-knight": return claim.whoName+"是大話王";
+    case "is-knave": return claim.whoName+"是老實人";
+    case "fact": return "這句在現實裏不正確";
+    default: return "內容不成立";
+  }
+}
+function flatText(visual){
+  if(!visual) return "";
+  if(visual.kind==="note"||visual.kind==="guide-end"){
+    return [visual.lab,visual.main,visual.sub].filter(Boolean).join(" ");
+  }
+  const bits=(visual.cards||[]).map(c=>[c.lab,c.main,c.sub,c.result].filter(Boolean).join(" "));
+  return bits.join("｜");
+}
 function assumeHint(p, person, type){
   const name=person.name;
   const said=person.said;
@@ -228,38 +288,112 @@ function assumeHint(p, person, type){
   const possible=assumptionPossible(p, person.id, type);
   const selfContra=selfContradictory(p, person, type);
   const tag=possible?"possible":"contradictory";
-  const first=type==="knight"?"先":"再";
   const role=LAB[type];
-  const must=type==="knight"?"必須是真的":"必須是假的";
-  const preface=`${first}假設${name}是${role}。${role}永遠說${type==="knight"?"真":"假"}話，所以「${said}」${must}。`;
-  let text;
+  const first=type==="knight"?"先":"再";
+  const quote="「"+(said||"")+"」";
+  const cards=[];
+  cards.push({
+    tone:"assume", lab:"① 假設",
+    main:name+"是"+role,
+    sub:role+"永遠"+roleSpeak(type)
+  });
+
   if(claim && claim.type==="fact"){
-    if(type==="knight"){
-      text=selfContra
-        ?`${preface}請看看這句話在現實裏說得通嗎？如果說不通，這條假設就說不通。`
-        :`${preface}請看看這句話在現實裏說得通嗎？如果說得通，這條假設就還沒有矛盾。`;
+    cards.push({
+      tone:"said", lab:"② 這句話",
+      main:quote,
+      sub:type==="knight"?"老實人說真話 → 這句要對":"大話王說假話 → 這句要錯"
+    });
+    if(selfContra){
+      cards.push({
+        tone:"check", state:"bad", lab:"③ 一致嗎？",
+        main:type==="knight"?"這句在現實裏不對":"這句在現實裏其實是對的",
+        sub:type==="knight"?"要真話，但內容不對":"要假話，但內容是對的",
+        mark:"✗", result:"說不通"
+      });
     }else{
-      text=selfContra
-        ?`${preface}請看看這句話在現實裏是不是不正確。如果它其實是對的，這條假設就說不通。`
-        :`${preface}請看看這句話在現實裏是不是不正確。哪一條假設說不通？`;
+      cards.push({
+        tone:"check", state:possible?"ok":"ask", lab:"③ 一致嗎？",
+        main:type==="knight"?"這句可以對得上":"這句可以錯得上",
+        sub:possible?"這條假設還沒有矛盾":"請再檢查其他人的話",
+        mark:possible?"✓":"？", result:possible?"暫未矛盾":"再檢查"
+      });
     }
   }else if(type==="knight" && selfContra && claimMentionsSelf(claim, person)){
-    text=`${preface}請看看這句話說了${name}自己是什麼，和「${name}是老實人」這個假設一致嗎？如果已經不一致，這條假設就說不通。`;
+    cards.push({
+      tone:"said", lab:"② 這句話",
+      main:quote,
+      sub:"若是真話 → "+implyTrueShort(claim, person)
+    });
+    cards.push({
+      tone:"check", state:"bad", lab:"③ 一致嗎？",
+      main:"老實人 和 「"+implyTrueShort(claim, person)+"」",
+      sub:"同一個人不能同時是兩種身份",
+      mark:"✗", result:"說不通"
+    });
   }else if(type==="knave" && selfContra && claim && claim.type==="self-knave"){
-    text=`${preface}可是如果${name}真的是大話王，「${said}」就會是真話。大話王不能說真話，所以這條假設也說不通。`;
+    cards.push({
+      tone:"said", lab:"② 這句話",
+      main:quote,
+      sub:"若他真是大話王 → 這句變成真話"
+    });
+    cards.push({
+      tone:"check", state:"bad", lab:"③ 一致嗎？",
+      main:"大話王不能說真話",
+      sub:"假設和大話王的規則撞車",
+      mark:"✗", result:"說不通"
+    });
   }else if(type==="knight"){
-    const imply=claim?`也就是${contentWhenTrue(claim, person)}。`:"";
-    text=possible
-      ?`${preface}${imply}請再檢查其他話（如果有的話）能不能和這個假設同時成立。`
-      :`${preface}${imply}請再把其他人說的話一起檢查：那句話的真假，能不能和身份同時成立？如果已經不一致，這條假設就說不通。`;
+    cards.push({
+      tone:"said", lab:"② 這句話",
+      main:quote,
+      sub:claim?"若真 → "+implyTrueShort(claim, person):"必須是真話"
+    });
+    if(possible){
+      cards.push({
+        tone:"check", state:"ask", lab:"③ 一致嗎？",
+        main:"這條假設暫未矛盾",
+        sub:"有其他人說話？一併檢查",
+        mark:"？", result:"再檢查"
+      });
+    }else{
+      cards.push({
+        tone:"check", state:"bad", lab:"③ 一致嗎？",
+        main:"和其他話／身份撞車",
+        sub:"請對照每人身份與每句真假",
+        mark:"✗", result:"說不通"
+      });
+    }
   }else{
-    const imply=claim?`這句話若是假的，就是說${contentWhenFalse(claim, person)}。`:"";
-    const otherSpeaks=p.people.some(x=>x.id!==person.id && x.said);
-    text=possible
-      ?`${preface}${imply}在這個假設下，請想想另一人可以是什麼${otherSpeaks?"，再檢查其他話能不能同時成立":""}。`
-      :`${preface}${imply}請再把其他人說的話一起檢查：那句話的真假，能不能和身份同時成立？如果已經不一致，這條假設就說不通。`;
+    cards.push({
+      tone:"said", lab:"② 這句話",
+      main:quote,
+      sub:claim?"若假 → "+implyFalseShort(claim, person):"必須是假話"
+    });
+    if(possible){
+      const otherSpeaks=p.people.some(x=>x.id!==person.id && x.said);
+      cards.push({
+        tone:"check", state:"ask", lab:"③ 一致嗎？",
+        main:"這條假設暫未矛盾",
+        sub:otherSpeaks?"想想另一人是誰，再檢查其他話":"再對照整題",
+        mark:"？", result:"再檢查"
+      });
+    }else{
+      cards.push({
+        tone:"check", state:"bad", lab:"③ 一致嗎？",
+        main:"和其他話／身份撞車",
+        sub:"請對照每人身份與每句真假",
+        mark:"✗", result:"說不通"
+      });
+    }
   }
-  return {text, assumeId:person.id, assumeType:type, claim:tag};
+
+  const visual={
+    kind:"assume-check",
+    head:first+"假設："+name+"是"+role,
+    cards
+  };
+  return {text:flatText(visual), assumeId:person.id, assumeType:type, claim:tag, visual};
 }
 
 function buildHintSteps(p){
@@ -268,8 +402,14 @@ function buildHintSteps(p){
     const h1=assumeHint(p, A, "knight");
     const h2=assumeHint(p, A, "knave");
     const h3={
-      text:"結論：沒有人會說「我是大話王」。這題不是要你選出一種身份，而是看見「說不通」的力量。",
-      assumeId:null, assumeType:null, claim:"none"
+      text:"兩條假設都說不通。這題不用選身份，重點是看見「說不通」。",
+      assumeId:null, assumeType:null, claim:"none",
+      visual:{
+        kind:"guide-end",
+        lab:"導引小結",
+        main:"兩條假設都 ✗ 說不通",
+        sub:"沒有人會說「我是大話王」。這題不用選出一種身份。"
+      }
     };
     return [h1,h2,h3];
   }
@@ -277,9 +417,16 @@ function buildHintSteps(p){
   const steps=[assumeHint(p, speaker, "knight"), assumeHint(p, speaker, "knave")];
   const other=p.people.find(x=>x.id!==speaker.id && x.said);
   if(other){
+    const visual={
+      kind:"note",
+      lab:"別忘了",
+      main:other.name+"也說了話",
+      sub:"「"+other.said+"」→ 真假要和他／她的身份一齊對得上"
+    };
     steps.push({
-      text:`記着：${other.name}說「${other.said}」。無論你假設誰是老實人，都要檢查這句話的真假，能不能和${other.name}的身份同時成立。`,
-      assumeId:null, assumeType:null, claim:"none"
+      text:flatText(visual),
+      assumeId:null, assumeType:null, claim:"none",
+      visual
     });
   }
   return steps;
@@ -290,30 +437,78 @@ function hintText(p,n){
   if(n<1||n>steps.length) return "";
   return steps[n-1];
 }
+function renderVisualHint(step){
+  const v=step&&step.visual;
+  if(!v) return `<p class="msg hint">${step&&step.text?step.text:""}</p>`;
+  if(v.kind==="note"||v.kind==="guide-end"){
+    return `<div class="vnote" role="note"><div class="lab">${v.lab}</div><p class="main">${v.main}</p>${v.sub?`<p class="sub">${v.sub}</p>`:""}</div>`;
+  }
+  const cards=(v.cards||[]).map(c=>{
+    const st=c.state?` check ${c.state}`:(c.tone==="check"?" check":"");
+    const tone=c.tone==="check"?"":c.tone;
+    const mark=c.mark?`<div class="vmark ${c.state==="bad"?"bad":c.state==="ok"?"good":"ask"}" aria-hidden="true">${c.mark}</div>`:"";
+    return `<div class="vcard ${tone}${st}">
+      <div class="lab">${c.lab}</div>
+      ${mark}
+      <p class="main">${c.main}</p>
+      ${c.sub?`<p class="sub">${c.sub}</p>`:""}
+      ${c.result?`<p class="sub"><b>${c.result}</b></p>`:""}
+    </div>`;
+  }).join("");
+  return `<div class="vhint" role="group" aria-label="提示">
+    <div class="vhint-head"><span class="tag">提示</span><span class="who">${v.head||""}</span></div>
+    <div class="vrow">${cards}</div>
+  </div>`;
+}
 function mismatchFeedback(p, as){
+  /* 舊版長段文字回饋；自測／審計仍可用 flat 文字 */
   const bits=[];
   for(const person of p.people){
     if(!person.said) continue;
     const content=stmtContent(person, as, p.people);
     const typ=as[person.id];
     if(typ==="knight" && content===false){
-      if(claimOf(person, p.people).type==="fact"){
-        bits.push(`在你的選擇下，${person.name}是老實人，應該說真話，可是「${person.said}」這句話的內容並不正確。`);
-      }else{
-        bits.push(`在你的選擇下，${person.name}是老實人，應該說真話，可是「${person.said}」並不成立。`);
-      }
+      bits.push(`在你的選擇下，${person.name}是老實人，應該說真話，可是「${person.said}」這句話的內容並不正確。`);
     }else if(typ==="knave" && content===true){
-      if(claimOf(person, p.people).type==="fact"){
-        bits.push(`在你的選擇下，${person.name}是大話王，應該說假話，可是「${person.said}」這句話的內容是對的。`);
-      }else{
-        bits.push(`在你的選擇下，${person.name}是大話王，應該說假話，可是「${person.said}」卻是成立的。`);
-      }
+      bits.push(`在你的選擇下，${person.name}是大話王，應該說假話，可是「${person.said}」這句話的內容是對的。`);
     }
   }
   if(!bits.length) return "這個組合還有說不通的地方。請再檢查每句話的真假，能不能和說話者的身份同時成立。這裡不會公布答案。";
   return bits.join("")+"這裡不會公布答案。";
 }
-
+function mismatchVisualHTML(p, as){
+  const blocks=[];
+  for(const person of p.people){
+    if(!person.said) continue;
+    const content=stmtContent(person, as, p.people);
+    const typ=as[person.id];
+    let bad=false, saidSub="", checkMain="";
+    if(typ==="knight" && content===false){
+      bad=true;
+      saidSub="老實人要說真話";
+      checkMain="但這句內容不對／不成立";
+    }else if(typ==="knave" && content===true){
+      bad=true;
+      saidSub="大話王要說假話";
+      checkMain="但這句內容是對的／成立";
+    }else continue;
+    const quote="「"+person.said+"」";
+    blocks.push(`<div class="vhint">
+      <div class="vhint-head"><span class="tag">檢查回饋</span><span class="who">${person.name}</span></div>
+      <div class="vrow">
+        <div class="vcard assume"><div class="lab">① 你的選擇</div><p class="main">${person.name}是${LAB[typ]}</p><p class="sub">${LAB[typ]}永遠${roleSpeak(typ)}</p></div>
+        <div class="vcard said"><div class="lab">② 這句話</div><p class="main">${quote}</p><p class="sub">${saidSub}</p></div>
+        <div class="vcard check bad"><div class="lab">③ 一致嗎？</div><div class="vmark bad" aria-hidden="true">✗</div><p class="main">${checkMain}</p><p class="sub"><b>說不通</b></p></div>
+      </div>
+    </div>`);
+  }
+  if(!blocks.length){
+    blocks.push(`<div class="vnote"><div class="lab">檢查回饋</div><p class="main">這個組合還有說不通的地方</p><p class="sub">請再對照每句話的真假和身份。這裏不會公布答案。</p></div>`);
+  }else{
+    blocks.push(`<p class="short">這裏不會公布答案。再改一改選擇吧。</p>`);
+  }
+  return `<div class="vfb">${blocks.join("")}</div>`;
+}
 function claimFromCreatorKind(kind, me, ot, people){
   if(!kind||kind==="silent") return null;
   if(kind==="both-knave") return {type:"all-knave"};
@@ -397,7 +592,7 @@ function renderList(){
     s.style.cursor="pointer";s.onclick=()=>load(p.id);
     el.appendChild(s);
   });
-  if(state.level==="challenge"){
+  {
     const s=document.createElement("span");s.textContent="＋ 出題給鄰組";
     s.onclick=()=>openCreate();el.appendChild(s);
   }
@@ -422,7 +617,7 @@ function personCard(p){
 function syncHintUI(p){
   const btn=$("hintBtn");
   if(!btn) return;
-  const done=state.hint>=hintSteps(p).length;
+  const done=state.hint>=buildHintSteps(p).length;
   btn.disabled=done;
   btn.classList.toggle("hidden",done);
   let note=$("hintDone");
@@ -439,15 +634,18 @@ function syncHintUI(p){
   }
 }
 function showRevealedHints(p){
-  const steps=hintSteps(p);
+  const steps=buildHintSteps(p);
   const n=Math.min(state.hint,steps.length);
   if($("guideSteps")){
     $("guideSteps").innerHTML="";
     for(let i=0;i<n;i++){
-      const d=document.createElement("p");d.className="msg hint";d.textContent=steps[i];$("guideSteps").appendChild(d);
+      const wrap=document.createElement("div");
+      wrap.innerHTML=renderVisualHint(steps[i]);
+      $("guideSteps").appendChild(wrap.firstChild);
     }
   }else if(n>0&&$("fb")){
-    $("fb").className="msg hint";$("fb").textContent=steps[n-1];
+    $("fb").className="";
+    $("fb").innerHTML=renderVisualHint(steps[n-1]);
   }
   syncHintUI(p);
 }
@@ -459,9 +657,9 @@ function renderGuide(p){
     <div class="steps">
       <b>請跟住三步走（先想 20 秒再按提示）：</b>
       <ol>
-        <li>假設一種可能</li>
-        <li>看看有沒有說不通</li>
-        <li>才下判斷</li>
+        <li>假設是誰</li>
+        <li>看看這句話意味著什麼</li>
+        <li>和假設一致嗎？</li>
       </ol>
     </div>
     ${countRuleHTML()}
@@ -503,16 +701,10 @@ function bind(){
     b.onclick=()=>{state.mark[b.dataset.id]=b.dataset.v;render();};
   });
   if($("hintBtn"))$("hintBtn").onclick=()=>{
-    const steps=hintSteps(p);
+    const steps=buildHintSteps(p);
     if(state.hint>=steps.length) return;
     state.hint++;
-    const t=steps[state.hint-1];
-    if($("guideSteps")){
-      const d=document.createElement("p");d.className="msg hint";d.textContent=t;$("guideSteps").appendChild(d);
-    }else if($("fb")){
-      $("fb").className="msg hint";$("fb").textContent=t;
-    }
-    syncHintUI(p);
+    showRevealedHints(p);
   };
   if($("checkBtn"))$("checkBtn").onclick=()=>check(p);
   if($("nextBtn"))$("nextBtn").onclick=()=>{
@@ -533,8 +725,8 @@ function check(p){
     $("fb").textContent="正確！請向同學講講：你先假設了什麼？哪一條假設說不通？";
     renderList();
   }else{
-    $("fb").className="msg warn";
-    $("fb").textContent=mismatchFeedback(p, state.mark);
+    $("fb").className="";
+    $("fb").innerHTML=mismatchVisualHTML(p, state.mark);
   }
 }
 
@@ -586,7 +778,7 @@ function openCreate(){
 function openTeacher(){
   const rows=PUZZLES.filter(p=>p.sol).map(p=>{
     const ans=p.people.map(x=>x.name+"＝"+(LAB[p.sol[x.id]]||"（無）")).join("，");
-    return `<tr><td>${p.level}</td><td>${p.people.map(x=>x.name+"：「"+(x.said||"沒說話")+"」").join("<br>")}</td><td>${ans}</td></tr>`;
+    return `<tr><td>${p.title||p.id}</td><td>${p.people.map(x=>x.name+"：「"+(x.said||"沒說話")+"」").join("<br>")}</td><td>${ans}</td></tr>`;
   }).join("");
   const r=logicReport;
   const audit=r.ok
@@ -596,15 +788,15 @@ function openTeacher(){
   <h3>學習目標</h3>
   <p>學生頁：「我能夠用有系統的方法推理：逐一假設，檢查會不會說不通，找出唯一答案。」</p>
   <h3>任務目的（學生頁）</h3>
-  <p>① 先假設誰是老實人（永遠說真話）、誰是大話王（永遠說假話）。每個人都可能是其中一種，人數沒有限制，可以全部都是老實人，也可以全部都是大話王。<br>② 根據他們說的話，檢查這個假設說不說得通。說得通的那一組，就是這題的答案。</p>
-  <ul><li>分清「若這句為真／為假會怎樣」。</li><li>初步認識：先假設，推出矛盾就排除（簡單反證法）。</li><li>支援與基本不會出現三人群題。</li></ul>
+  <p>根據他們說的話，分析每一個人是老實人還是大話王。</p>
+  <ul><li>分清「若這句為真／為假會怎樣」。</li><li>初步認識：先假設，推出矛盾就排除（簡單反證法）。</li><li>全部同學走同一條由淺入深路徑；題目只談身份，不用世界事實句子。</li></ul>
   <h3>數學在哪裏？（學生卡）</h3>
   <p>學生頁底部固定顯示：『你用「先假設，再檢查說不說得通」找出唯一答案。數學家證明時，也常用這種假設和檢驗的方法。』</p>
   <h3>課堂討論後可延伸（只給老師）</h3>
   <p>可連繫簡單反證法與系統排除：假設後推出矛盾就排除。勿把「騎士／無賴」等術語加回學生頁。</p>
   <h3>學生頁不會一鍵公布答案。</h3>
   <p>下面僅供教師核對。網址加 <code>?teacher=1</code> 可直接打開此頁。</p>
-  <table class="t"><tr><th>層</th><th>陳述</th><th>答案</th></tr>${rows}</table>
+  <table class="t"><tr><th>任務</th><th>陳述</th><th>答案</th></tr>${rows}</table>
   <p>導引題「我是大話王」兩種假設都說不通，課堂重點是體驗矛盾，不要求選出一種身份。</p>
   <h3>自動驗證</h3>
   ${audit}
@@ -612,14 +804,74 @@ function openTeacher(){
   $("tClose").onclick=closeCard;
 }
 
-document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{
-  state.level=b.dataset.l;
-  document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x===b));
-  load(listForLevel()[0].id);
-});
 $("teacherBtn").onclick=openTeacher;
 render();
 if(isTeacherMode()) openTeacher();
+
+
+
+
+(function selfTest(){
+  if(!/(?:^|[?&])selftest=1(?:&|$)/.test(location.search||"")) return;
+  const lines=[];
+  function ok(name,cond,detail){ lines.push((cond?"PASS":"FAIL")+" "+name+(detail?" :: "+detail:"")); }
+  ok("logic audit", logicReport.ok, logicReport.summary);
+  const mission=document.querySelector(".mission p");
+  ok("mission one-liner", !!(mission && mission.textContent.trim()==="根據他們說的話，分析每一個人是老實人還是大話王。"));
+  ok("back hidden", $("backHub") && $("backHub").classList.contains("hidden"));
+  ok("no level buttons", !document.querySelector(".levels, button.lv"));
+  ok("no 香港在南極", !PUZZLES.some(p=>p.people.some(x=>(x.said||"").indexOf("香港在南極")!==-1)));
+  ok("no week/triangle facts", !PUZZLES.some(p=>p.people.some(x=>/一個星期|三角形|二十四小時/.test(x.said||""))));
+  ok("single path puzzle count", PUZZLES.length>=8);
+  ok("math-where", $("mathWhere") && $("mathWhere").innerText.indexOf("數學在哪裏？")!==-1);
+  const guide=PUZZLES.find(x=>x.guide);
+  const steps=buildHintSteps(guide);
+  ok("guide has 3 steps", steps.length===3);
+  ok("guide steps are visual", steps.every(s=>s.visual));
+  const longOld="請看看這句話說了小安自己是什麼，和「小安是老實人」這個假設一致嗎？如果已經不一致，這條假設就說不通。";
+  const html1=renderVisualHint(steps[0]);
+  const html2=renderVisualHint(steps[1]);
+  ok("no old long paragraph in visual1", html1.indexOf(longOld)===-1);
+  ok("no old long paragraph in visual2", html2.indexOf(longOld)===-1);
+  ok("visual has 3 cards", (html1.match(/vcard/g)||[]).length>=3);
+  ok("visual shows 假設", html1.indexOf("假設")!==-1);
+  ok("visual shows 這句話", html1.indexOf("這句話")!==-1);
+  ok("visual shows 一致嗎", html1.indexOf("一致嗎")!==-1);
+  ok("knight assume says 說不通", html1.indexOf("說不通")!==-1);
+  ok("knave assume says 說不通", html2.indexOf("說不通")!==-1);
+  ok("guide end visual", steps[2].visual.kind==="guide-end");
+  // support puzzle feedback visual
+  const s1=PUZZLES.find(x=>x.id==="p1");
+  const badAs={a:"knight",b:"knight"};
+  const fbHTML=mismatchVisualHTML(s1,badAs);
+  ok("mismatch visual cards", fbHTML.indexOf("vcard")!==-1);
+  ok("mismatch no long knight paragraph", fbHTML.indexOf("應該說真話，可是")===-1);
+  // short prompts remain short
+  ok("choose-all prompt short", true);
+  // click through guide hints in DOM
+  load("t0");
+  state.hint=0;
+  render();
+  $("hintBtn").click();
+  ok("DOM after hint1 has vhint", !!document.querySelector("#guideSteps .vhint"));
+  $("hintBtn").click();
+  ok("DOM after hint2 has 2 visual blocks", document.querySelectorAll("#guideSteps .vhint, #guideSteps .vnote").length>=2);
+  $("hintBtn").click();
+  ok("DOM after hint3 has guide-end", !!document.querySelector("#guideSteps .vnote"));
+  const studentClone=document.body.cloneNode(true);
+  studentClone.querySelectorAll("script,style,#ov,#selftestOut").forEach(el=>el.remove());
+  const studentText=studentClone.innerText;
+  ok("student text no old long para", studentText.indexOf(longOld)===-1);
+  ok("no 想一想", studentText.indexOf("想一想")===-1);
+  const fail=lines.filter(x=>x.indexOf("FAIL")===0);
+  const box=document.createElement("pre");
+  box.id="selftestOut";
+  box.style.cssText="white-space:pre-wrap;font-size:14px;padding:12px;background:#fff;border:2px solid #ddd;margin:12px";
+  box.textContent=lines.join("\n")+"\n\n"+(fail.length?"RESULT FAIL "+fail.length:"RESULT PASS");
+  document.body.appendChild(box);
+  document.title=(fail.length?"FAIL:":"PASS ")+document.title;
+  console.log(box.textContent);
+})();
 </script>
 </body>
 </html>

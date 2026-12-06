@@ -50,10 +50,10 @@
     <div class="lab">任務目的</div>
     <p>① 和同學玩「小食交換」。每輪各自選「分一半」或「自己食」，先藏起來，兩人都選完才一起揭曉。<br>② 按得分表計分，連玩數輪，想辦法令自己爭取最高分數。</p>
   </div>
-  <div class="levels">
-    <button class="lv on" data-l="support">🌱 支援（先 1 輪，可改 3 輪）</button>
-    <button class="lv" data-l="basic">⭐ 基本（1 輪＋再連 5 輪）</button>
-    <button class="lv" data-l="challenge">🔥 挑戰（可改得分表／先口頭約定）</button>
+  <div class="done-list" id="taskPath" role="tablist" aria-label="任務">
+    <button type="button" class="lv on" data-task="1">① 先玩 1 輪</button>
+    <button type="button" class="lv" data-task="2">② 連玩數輪</button>
+    <button type="button" class="lv" data-task="3">③ 約定／改表再玩</button>
   </div>
 
   <div class="panel">
@@ -90,7 +90,7 @@
    囚徒困境：T=4>R=3>P=1>S=0，且 2R=6>T+S=4。 */
 const DEFAULT_PAY={ss:[3,3],sk:[0,4],ks:[4,0],kk:[1,1]};
 const state={
-  level:"basic",
+  task:1,level:"support",
   pay:JSON.parse(JSON.stringify(DEFAULT_PAY)),
   phase:"ready", // ready, a, cover, b, reveal
   pickA:null,pickB:null,hist:[],
@@ -139,7 +139,7 @@ function playHTML(){
       <div class="btn-row"><button class="btn btn-purple" id="startA">同學 A 開始選擇</button>
       <button class="btn" id="resetH">清空紀錄，從頭</button></div>
       ${state.level==="support"&&state.targetRounds<3?`<div class="btn-row"><button class="btn btn-ghost" id="to3">改為連玩 3 輪</button></div>`:""}
-      ${state.level==="challenge"?`<div class="btn-row"><button class="btn btn-ghost" id="editPay">改得分表再玩（挑戰）</button></div>`:""}
+      ${state.level==="challenge"?`<div class="btn-row"><button class="btn btn-ghost" id="editPay">改得分表再玩（任務③）</button></div>`:""}
       ${state.note?`<p class="msg hint">${state.note}</p>`:""}`;
   }
   if(state.phase==="a"||state.phase==="b"){
@@ -206,7 +206,7 @@ function choose(v){
 
 function openEditPay(){
   const p=state.pay;
-  openCard(`<div class="edit-pay"><h2>改得分表（挑戰）</h2>
+  openCard(`<div class="edit-pay"><h2>改得分表（任務③）</h2>
     <p>試試改分數，再玩幾輪，看看大家的選擇會不會改變。請用 0–20 的整數。改完後會清空本局紀錄。</p>
     <p>兩人都 🤝 分一半：各得 <input id="e1" type="number" inputmode="numeric" value="${p.ss[0]}" min="0" max="20"> 分</p>
     <p>一人 😋 自己食、一人 🤝 分一半：自己食的得 <input id="e2" type="number" inputmode="numeric" value="${p.ks[0]}" min="0" max="20"> 分，分一半的得 <input id="e3" type="number" inputmode="numeric" value="${p.sk[0]}" min="0" max="20"> 分</p>
@@ -227,16 +227,17 @@ function openEditPay(){
   $("noP").onclick=closeCard;
 }
 
-function setLevel(l){
-  state.level=l;
-  document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x.dataset.l===l));
-  if(l==="support") state.targetRounds=1;
-  else if(l==="basic") state.targetRounds=6;
+function setTask(n){
+  state.task=n;
+  state.level=n===1?"support":n===2?"basic":"challenge";
+  document.querySelectorAll("#taskPath .lv").forEach(x=>x.classList.toggle("on",Number(x.dataset.task)===n));
+  if(n===1) state.targetRounds=1;
+  else if(n===2) state.targetRounds=6;
   else state.targetRounds=5;
   state.note="";
   state.phase="ready";state._mwShown=false;render();
 }
-document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
+document.querySelectorAll("#taskPath .lv").forEach(b=>b.onclick=()=>setTask(Number(b.dataset.task)||1));
 
 $("teacherBtn").onclick=()=>{
   openCard(`<div class="teacher"><h2>老師說明　第 4 節</h2>
@@ -259,15 +260,15 @@ $("teacherBtn").onclick=()=>{
   <p>學生頁底部固定顯示：『你讀懂得分表，比較不同選擇會得到什麼結果，再作出決定。數學能幫助我們把選擇變成可以比較的數字，再作出有根據的判斷。』</p>
   <h3>課堂討論後可延伸（只給老師）</h3>
   <p>討論後才可帶出：只顧自己眼前最高分時，兩人合計未必最高；互相信任、持續分一半（合作）長遠往往較高；或自然出現一報還一報。這些結論與「囚徒困境」名稱不要寫進學生卡。</p>
-  <h3>層次</h3>
-  <p>支援：先 1 輪，可改為連玩 3 輪。基本：1 輪＋再連 5 輪（共 6 輪），玩完可再加輪。挑戰：可先口頭約定這一輪選「分一半」還是「自己食」（仍要各自按藏選擇）、或改得分表後再玩，比較選擇有沒有改變。</p>
+  <h3>由淺入深任務（不分層）</h3>
+  <p>① 先玩 1 輪，可改為連玩 3 輪。② 連玩約 6 輪，玩完可再加輪。③ 可先口頭約定，或改得分表後再玩。學生畫面不提囚徒困境或合作結論。</p>
   <h3>課堂建議</h3>
   <p>玩完後由老師帶全班比較紀錄：哪一格最常出現？誰的累計分數高，兩人合計又如何？可問「如果再玩 10 輪，你會怎樣選？為什麼？」。討論時不要點名或比較誰最常自己食。</p>
   <p>本頁只做前段對局，沒有錦標賽或演化長篇，不設個人戰績榜；紀錄只留在本頁記憶體。</p>
   <div class="btn-row"><button class="btn" id="tClose">關閉</button></div></div>`);
   $("tClose").onclick=closeCard;
 };
-setLevel("basic");
+setTask(1);
 if(isTeacherMode()) $("teacherBtn").click();
 
 (function selfTest(){

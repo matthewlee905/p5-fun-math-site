@@ -72,16 +72,16 @@
   </div>
   <div class="mission">
     <div class="lab">任務目的</div>
-    <p>① 猜出這組秘密數字。支援層是 3 個位置，只可用 1、2、3、4。<br>② 每次提交後會看到 A（數字和位置都對）和 B（數字對，但放錯位置）。看著紀錄再猜下一次。<br>③ 全部位置都對，就算完成。</p>
+    <p>① 猜出這組秘密數字。先由淺入深做三個任務：3 位（1–4）→ 3 位（0–9）→ 4 位（0–9）。<br>② 每次提交後會看到 A（數字和位置都對）和 B（數字對，但放錯位置）。看著紀錄再猜下一次。<br>③ 全部位置都對，就算完成。</p>
   </div>
-  <div class="levels">
-    <button class="lv on" data-l="support">🌱 支援（3 位，只用 1–4）</button>
-    <button class="lv" data-l="basic">⭐ 基本（3 位，0–9 不重複）</button>
-    <button class="lv" data-l="challenge">🔥 挑戰（4 位不重複）</button>
+  <div class="done-list" id="taskPath" role="tablist" aria-label="任務">
+    <button type="button" class="lv on" data-task="1">① 3 位・1–4</button>
+    <button type="button" class="lv" data-task="2">② 3 位・0–9</button>
+    <button type="button" class="lv" data-task="3">③ 4 位・0–9</button>
   </div>
   <div class="panel settings hidden" id="chalSettings">
-    <label id="repLab"><input type="checkbox" id="allowRep"> 允許數字重複（挑戰加料）</label>
-    <label id="limLab"><input type="checkbox" id="limit5"> 只准再猜 5 次（自我限制）</label>
+    <label id="repLab"><input type="checkbox" id="allowRep"> 允許數字重複（任務③加料）</label>
+    <label id="limLab"><input type="checkbox" id="limit5"> 只准再猜 5 次（可選自我限制）</label>
   </div>
 
   <div class="panel" id="hintPanel">
@@ -135,12 +135,12 @@
 
     <button type="button" class="htog" id="togReveal" data-hint="reveal" aria-pressed="false">
       <span class="sw" aria-hidden="true"><i></i></span>
-      <span class="ht-text"><strong>揭示一個位置</strong><span>本局只可以用一次，按下前會再請你確認。挑戰層建議先不用。不會顯示整個答案。</span></span>
+      <span class="ht-text"><strong>揭示一個位置</strong><span>本局只可以用一次，按下前會再請你確認。建議先自己想再用；不會顯示整個答案。</span></span>
       <span class="ht-state">關閉</span>
     </button>
     <div id="boxReveal" class="hint-box hidden">
       <h3>揭示一個位置</h3>
-      <p class="rev-note">本局只可以揭示一個位置的正確數字，而且只能用一次。挑戰層建議先不用。這裡不會顯示整個答案。</p>
+      <p class="rev-note">本局只可以揭示一個位置的正確數字，而且只能用一次。建議先自己想再用；這裏不會顯示整個答案。</p>
       <div class="rev-btns" id="revBtns"></div>
       <p id="revResult"></p>
     </div>
@@ -179,7 +179,7 @@ const HINT_LABELS={
 const MARK_LABELS=["？ 未知","✓ 一定有","✗ 一定沒有"];
 const MARK_CLASS=["unk","have","no"];
 const state={
-  level:"support",len:3,digits:["1","2","3","4"],unique:true,secret:"",
+  task:1,level:"support",len:3,digits:["1","2","3","4"],unique:true,secret:"",
   guess:[],hist:[],limit:0,games:0,
   hintsOn:{ab:false,board:false,remain:false,compare:false,reveal:false},
   hintsUsed:{ab:false,board:false,remain:false,compare:false,reveal:false},
@@ -191,10 +191,11 @@ const state={
 };
 
 function cfgFromLevel(){
-  if(state.level==="support"){
+  const task=state.task||1;
+  if(task===1){
     state.len=3;state.digits=["1","2","3","4"];state.unique=true;state.limit=0;
     $("chalSettings").classList.add("hidden");
-  }else if(state.level==="basic"){
+  }else if(task===2){
     state.len=3;state.digits=["0","1","2","3","4","5","6","7","8","9"];state.unique=true;state.limit=0;
     $("chalSettings").classList.add("hidden");
   }else{
@@ -493,9 +494,10 @@ function submit(){
   }
 }
 
-document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{
-  state.level=b.dataset.l;
-  document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x===b));
+document.querySelectorAll("#taskPath .lv").forEach(b=>b.onclick=()=>{
+  state.task=Number(b.dataset.task)||1;
+  state.level=state.task===1?"support":state.task===2?"basic":"challenge";
+  document.querySelectorAll("#taskPath .lv").forEach(x=>x.classList.toggle("on",x===b));
   newGame();
 });
 document.querySelectorAll(".htog").forEach(btn=>{
@@ -512,14 +514,14 @@ $("teacherBtn").onclick=()=>{
   <h3>學習目標</h3>
   <p>學生頁：「我能夠根據線索，有系統地排除不可能的答案，逐步縮窄範圍。」</p>
   <h3>任務目的（學生頁）</h3>
-  <p>① 猜出這組秘密數字。支援層是 3 個位置，只可用 1、2、3、4。<br>② 每次提交後會看到 A（數字和位置都對）和 B（數字對，但放錯位置）。看著紀錄再猜下一次。<br>③ 全部位置都對，就算完成。</p>
+  <p>① 猜出這組秘密數字。先由淺入深做三個任務：3 位（1–4）→ 3 位（0–9）→ 4 位（0–9）。<br>② 每次提交後會看到 A（數字和位置都對）和 B（數字對，但放錯位置）。看著紀錄再猜下一次。<br>③ 全部位置都對，就算完成。</p>
   <ul><li>分清 A（數字與位置都對）和 B（數字對、位置不對）。</li>
   <li>留下猜測紀錄，用提示排除，提出更有資訊的下一猜。</li>
   <li>與第 1 節分開：本節答案未知，不是用已知鑰匙變換文字。</li></ul>
-  <h3>分層</h3>
-  <ul><li>支援：3 位、數字 1–4、不重複（共 24 種）。</li>
-  <li>基本：3 位、0–9、不重複（共 720 種）。</li>
-  <li>挑戰：4 位不重複（共 5040 種）；可選允許重複，或自我限制 5 次。</li></ul>
+  <h3>由淺入深任務（不分層）</h3>
+  <ul><li>① 3 位、數字 1–4、不重複（共 24 種）。</li>
+  <li>② 3 位、0–9、不重複（共 720 種）。</li>
+  <li>③ 4 位不重複（共 5040 種）；可選允許重複，或自我限制 5 次。</li></ul>
   <h3>數學在哪裏？（學生卡）</h3>
   <p>學生頁在猜中密碼後會顯示：『你根據 A 和 B 的線索，有系統地劃走不可能的答案，範圍就越縮越窄。解數學題時，也是這樣一步步排除，直到找出答案。』</p>
   <h3>課堂討論後可延伸（只給老師）</h3>
@@ -527,11 +529,11 @@ $("teacherBtn").onclick=()=>{
   <h3>提示工具（學生可自行開關，預設全部關閉）</h3>
   <p>開啟提示不會扣分，也沒有負面標籤。完成一局時會中性註明「本局用了：…」。學生畫面不列出可能答案，也不會一鍵公布整個密碼。</p>
   <ul>
-    <li><b>A／B 意思提示</b>：重溫 A、B 的意思，並附簡單例子。支援層可鼓勵先開啟。</li>
-    <li><b>數字排除板</b>：學生自己把數字循環標記為「一定有／一定沒有／未知」，系統不自動填寫。支援層可鼓勵使用。</li>
+    <li><b>A／B 意思提示</b>：重溫 A、B 的意思，並附簡單例子。可鼓勵先開啟。</li>
+    <li><b>數字排除板</b>：學生自己把數字循環標記為「一定有／一定沒有／未知」，系統不自動填寫。可鼓勵使用。</li>
     <li><b>可能答案數目</b>：根據已有紀錄，只顯示還剩多少種可能，不列出答案。預設關閉。</li>
     <li><b>紀錄比較提示</b>：把新猜測和上一次（或選定的一次）紀錄相比，只標示不同的位置或數字，不判斷對錯。</li>
-    <li><b>揭示一個位置</b>：每局只限一次，按下前要再確認，只揭示其中一個位置的正確數字。挑戰層建議先不用。不可顯示整個答案。</li>
+    <li><b>揭示一個位置</b>：每局只限一次，按下前要再確認，只揭示其中一個位置的正確數字。建議先自己想再用；不可顯示整個答案。</li>
   </ul>
   <h3>教師核對</h3>
   <p>本局隱藏密碼：<b style="letter-spacing:.2em">${state.secret.split("").join(" ")}</b>（只有這個老師頁看得到，學生頁沒有「公布答案」按鈕。）剩餘可能：${remaining().length}。</p>

@@ -114,12 +114,7 @@ footer{margin-top:18px;text-align:right}
   <p>① 為每個區域著色：<b>共用一條邊</b>的兩個區域，顏色要不同；只碰到一個<b>角</b>，不算相鄰。<br>② 把整幅地圖都塗好，就算完成。再試試看，能不能用更少顏色再做一次。</p>
 </div>
 
-<div class="levels" id="levels">
-  <button class="lv" data-l="support">🌱 支援</button>
-  <button class="lv" data-l="basic">⭐ 基本</button>
-  <button class="lv" data-l="challenge">🔥 挑戰</button>
-  <button class="lv" data-l="expert">🏅 專家</button>
-</div>
+<p class="ops" id="pathNote" style="background:#fff;border:3px solid #f9a8d4;border-radius:14px;padding:10px 12px;font-weight:700">由淺入深：地圖由少區到多區排列。全部同學走同一條路徑。</p>
 <div class="maps" id="mapList"></div>
 
 <div class="main">
@@ -163,7 +158,8 @@ footer{margin-top:18px;text-align:right}
 <div class="overlay hidden" id="ov"><div class="card" id="ovCard"></div></div>
 <script src="maps-data.js"></script>
 <script>
-const LEVELS={support:'🌱 支援',basic:'⭐ 基本',challenge:'🔥 挑戰',expert:'🏅 專家'};
+const LEVELS={support:'①',basic:'②',challenge:'③',expert:'④'};
+function allMapsOrdered(){return ['support','basic','challenge','expert'].flatMap(lv=>MAPS.filter(m=>m.level===lv));}
 const PALETTE=[
  {c:'#ff6b6b',n:'紅'},{c:'#ffa94d',n:'橙'},{c:'#ffe066',n:'黃'},{c:'#69db7c',n:'綠'},
  {c:'#4dabf7',n:'藍'},{c:'#b197fc',n:'紫'},{c:'#f783ac',n:'粉紅'},{c:'#c08a5b',n:'棕'}
@@ -386,9 +382,8 @@ function drawThumb(m){
   return s;
 }
 function renderLevels(){
-  document.querySelectorAll('.lv[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===state.level));
   const list=$('mapList');list.innerHTML='';
-  MAPS.filter(m=>m.level===state.level).forEach((m,i)=>{
+  allMapsOrdered().forEach((m,i)=>{
     const b=document.createElement('button');
     b.className='mc'+(state.map&&state.map.id===m.id?' on':'');
     b.type='button';
@@ -530,7 +525,7 @@ function resetPlay(keepBest){
 }
 function clearMap(){resetPlay();drawMap();setMsg('已清除（起點顏色仍保留）。再試一次吧！可以試試用更少的顏色。');}
 function nextMap(){
-  const pool=MAPS.filter(m=>m.level===state.level);
+  const pool=allMapsOrdered();
   const i=pool.indexOf(state.map);
   loadMap(pool[(i+1)%pool.length]);
 }
@@ -586,15 +581,15 @@ function openTeacher(){
   <h3>建議教法（50 分鐘）</h3>
   <ol>
     <li>（5'）只講規則：共邊不同色，接角不算。<b>不要一開始講四色定理，也不要告訴學生「這幅要用幾色」</b>。</li>
-    <li>（15'）兩人一部 iPad 玩支援／基本層，記錄自己每幅「用了幾種」（只記自己的嘗試，不對照標準答案）。</li>
+    <li>（15'）兩人一部 iPad 沿任務路徑玩前面幾幅，記錄自己每幅「用了幾種」（只記自己的嘗試，不對照標準答案）。</li>
     <li>（10'）全班分享：哪幅你用得最少？誰能用更少顏色完成同一幅？有沒有怎樣試都好像少一種就不行的圖？先讓學生說，老師暫不公布 χ。</li>
-    <li>（10'）挑戰或專家層：鼓勵先找鄰居最多的區域。</li>
+    <li>（10'）較後的地圖：鼓勵先找鄰居最多的區域。</li>
     <li>（10'）全班討論後，才由老師用本頁揭示四色定理，並可對照下表的 χ。</li>
   </ol>
   <h3>調難度</h3>
   <ul>
-    <li>中下能力：只玩支援層，利用預填起點。</li>
-    <li>能力較高：挑戰或專家層，並要求「用盡可能少的顏色」完成，說明為什麼覺得不能更少（不必先給答案）。</li>
+    <li>若需要調適：先完成較前的少區地圖，利用預填起點。</li>
+    <li>能力較高：可跳到較後地圖，並要求「用盡可能少的顏色」完成，說明為什麼覺得不能更少（不必先給答案）。</li>
     <li>網址加 <code>?teacher=1</code> 會直接開啟此說明。</li>
   </ul>
   <h3>已知限制</h3>
@@ -611,7 +606,7 @@ function openCard(html){$('ovCard').innerHTML=html;$('ov').classList.remove('hid
 function closeCard(){$('ov').classList.add('hidden');}
 function confetti(){const cs=PALETTE.map(p=>p.c);for(let i=0;i<28;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%cs.length];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}}
 
-document.querySelectorAll('.lv[data-l]').forEach(b=>b.onclick=()=>{state.level=b.dataset.l;loadMap(MAPS.find(m=>m.level===state.level));});
+/* 不分層 */
 $('hintBtn').onclick=hint;$('clearBtn').onclick=clearMap;$('nextBtn').onclick=nextMap;
 $('teacherBtn').onclick=openTeacher;
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeCard();});
@@ -629,7 +624,7 @@ $('map').addEventListener('pointerdown',e=>{
 });
 
 renderPalette();
-loadMap(MAPS.find(m=>m.level==='support')||MAPS[0]);
+loadMap(allMapsOrdered()[0]);
 if(/[?&]teacher=1/.test(location.search)) openTeacher();
 window._map={MAPS,loadMap,state,drawMap,TEST};
 </script>
