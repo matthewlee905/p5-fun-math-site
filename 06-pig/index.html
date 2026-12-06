@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>第 6 節　豪賭客（Pig 骰子）</title>
+<title>第 6 節　智取分數</title>
 <link rel="stylesheet" href="../css/common.css">
 <style>
 body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
@@ -51,7 +51,7 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
 <div class="app">
   <div class="topbar">
     <a class="back hidden" id="backHub" href="../index.html?teacher=1" aria-hidden="true">← 返回總覽</a>
-    <div class="brand"><h1><span class="lesson">第 6 節</span>豪賭客（Pig 骰子）</h1></div>
+    <div class="brand"><h1><span class="lesson">第 6 節</span>智取分數</h1></div>
   </div>
   <div class="learn-goal" role="note">
     <div class="lab">🎯 學習目標</div>
@@ -61,15 +61,9 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
     <div class="lab">任務目的</div>
     <p>① 開始前，和同學一起定下目標分數，也可以定下自己的停手分數。<br>② 輪流擲骰子：可以再擲，或停手把本輪分數放入分數袋。<br>③ 如果擲到 1，本輪分數會全部清掉。<br>④ 誰先到達目標分數就算完成。</p>
   </div>
-  <div class="levels">
-    <button class="lv on" data-l="support">🌱 支援</button>
-    <button class="lv" data-l="basic">⭐ 基本</button>
-    <button class="lv" data-l="challenge">🔥 挑戰</button>
-  </div>
-
   <div class="panel setrow" id="setupPanel">
     <h2>開局設定</h2>
-    <p>開始前，先和同學一起定下目標分數；也可以為每位玩家定下自己的停手分數。未設定目標分數不能開始。</p>
+    <p>開始前，先和同學一起定下目標分數；也可以定下自己的停手分數。未設定目標分數不能開始。</p>
     <label class="field">目標分數（請輸入 10 至 200 的整數）
       <input id="goal" type="number" min="10" max="200" inputmode="numeric" placeholder="請輸入" value="">
     </label>
@@ -90,15 +84,6 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
       <label><input type="radio" name="stop1" value="plan"> 我打算本輪到 <input id="stop1n" type="number" min="1" max="200" inputmode="numeric" placeholder="分" value=""> 分就停</label>
       <label><input type="radio" name="stop1" value="free"> 不設，每次自己決定</label>
     </fieldset>
-    <div class="cmp hidden" id="compareBox">
-      <h3>比較兩種停手規則</h3>
-      <p>請自己輸入兩個停手分數（不要先填建議值）。開始比較後，玩家 1、玩家 2 會分別用這兩個打算；到達時只會提醒，不會強迫停手。</p>
-      <div class="row">
-        <label>停手分數甲 <input id="cmpA" type="number" min="1" max="200" inputmode="numeric" placeholder="請輸入" value=""></label>
-        <label>停手分數乙 <input id="cmpB" type="number" min="1" max="200" inputmode="numeric" placeholder="請輸入" value=""></label>
-        <button class="btn btn-ghost" type="button" id="applyCmp">用這兩個打算開始比較</button>
-      </div>
-    </div>
     <p class="err" id="setupErr"></p>
     <div class="ctrl" style="justify-content:flex-start">
       <button class="btn btn-blue" id="startBtn">開始這一局</button>
@@ -122,7 +107,6 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
     <div class="panel">
       <div class="dice-area">
         <div class="die" id="die" aria-label="骰子"></div>
-        <div class="hint-box hidden" id="supportHint"></div>
         <div class="msg" id="fb">請先完成開局設定。</div>
         <div class="ctrl">
           <button class="btn btn-blue" id="rollBtn">🎲 再擲</button>
@@ -157,10 +141,10 @@ body{background:linear-gradient(#fff7ed,#ecfeff) fixed}
 <script>
 const PIP=[[], [4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 const state={
-  started:false,level:"support",goal:null,opp:"friend",
+  started:false,goal:null,opp:"friend",
   stopMode:[null,null],stopAt:[null,null],
   tot:[0,0],turn:0,cur:0,over:false,log:[],busy:false,
-  rollsThisTurn:0,rounds:[[],[]],reminded:false,compare:false
+  rollsThisTurn:0,rounds:[[],[]],reminded:false
 };
 
 function nameOf(i){
@@ -169,6 +153,7 @@ function nameOf(i){
   return i===0?"玩家 1":"玩家 2";
 }
 function planText(i){
+  if(i===1 && state.opp==="cpu") return "電腦按自己的策略";
   if(state.stopMode[i]==="plan" && state.stopAt[i]) return "本輪到 "+state.stopAt[i]+" 分就停（只提醒，不強迫）";
   if(state.stopMode[i]==="free") return "不設，每次自己決定";
   return "尚未設定";
@@ -182,7 +167,10 @@ function drawDie(n){
   }
 }
 function renderLog(){
-  $("planSum").innerHTML=["玩家 1","玩家 2"].slice(0,nPlayers()).map((n,i)=>`${nameOf(i)}　停手打算：${planText(i)}`).join("<br>");
+  $("planSum").innerHTML=["玩家 1","玩家 2"].slice(0,nPlayers()).map((n,i)=>{
+    if(i===1 && state.opp==="cpu") return "電腦：按自己的策略";
+    return `${nameOf(i)}　停手打算：${planText(i)}`;
+  }).join("<br>");
   const rows=[];
   for(let i=0;i<nPlayers();i++){
     state.rounds[i].forEach((r,k)=>{
@@ -192,12 +180,6 @@ function renderLog(){
   }
   $("recBody").innerHTML=rows.join("")||`<tr><td colspan="3">尚未有完成的輪次。</td></tr>`;
   $("log").innerHTML=state.log.map(x=>`<li>${x}</li>`).join("");
-}
-function supportHint(){
-  const box=$("supportHint");
-  if(state.level!=="support"||!state.started){box.classList.add("hidden");return;}
-  box.classList.remove("hidden");
-  box.textContent=`本輪已擲 ${state.rollsThisTurn} 次。骰子有 6 面，其中 1 面是 1。`;
 }
 function atStopPlan(){
   return state.stopMode[state.cur]==="plan" && state.stopAt[state.cur] && state.turn>=state.stopAt[state.cur];
@@ -210,11 +192,10 @@ function render(){
   $("p1").classList.toggle("on",state.started&&!state.over&&state.cur===1);
   $("p1").style.display=state.opp==="solo"?"none":"";
   $("planLab0").textContent="打算："+(state.stopMode[0]==="plan"?"本輪到 "+state.stopAt[0]+" 分就停":"每次自己決定");
-  $("planLab1").textContent="打算："+(state.stopMode[1]==="plan"?"本輪到 "+state.stopAt[1]+" 分就停":"每次自己決定");
+  $("planLab1").textContent=state.opp==="cpu"?"電腦按自己的策略":("打算："+(state.stopMode[1]==="plan"?"本輪到 "+state.stopAt[1]+" 分就停":"每次自己決定"));
   const cpuTurn=state.opp==="cpu"&&state.cur===1;
   $("rollBtn").disabled=!state.started||state.over||state.busy||cpuTurn;
   $("holdBtn").disabled=!state.started||state.over||state.busy||state.turn===0||cpuTurn;
-  supportHint();
   renderLog();
 }
 
@@ -235,10 +216,10 @@ function validateSetup(){
   if(goal===false) return "目標分數請輸入 10 至 200 的整數。";
   const opp=$("opp").value;
   const need=[0];
-  if(opp!=="solo") need.push(1);
+  if(opp==="friend") need.push(1);
   for(const i of need){
     const mode=chosenRadio("stop"+i);
-    if(!mode) return `請為${i===0?"玩家 1":(opp==="cpu"?"電腦（或替它選一個打算）":"玩家 2")}選擇停手打算：設定本輪到多少分就停，或選擇「不設，每次自己決定」。`;
+    if(!mode) return `請為${i===0?"玩家 1":"玩家 2"}選擇停手打算：設定本輪到多少分就停，或選擇「不設，每次自己決定」。`;
     if(mode==="plan"){
       const n=parseIntIn("stop"+i+"n",1,200);
       if(n===null) return "已選擇「我打算本輪到 __ 分就停」，請填上一個 1 至 200 的整數。";
@@ -249,7 +230,11 @@ function validateSetup(){
 }
 function readPlans(){
   const modes=[], ats=[];
+  const opp=$("opp").value;
   for(let i=0;i<2;i++){
+    if(i===1 && (opp==="solo"||opp==="cpu")){
+      modes[i]=null;ats[i]=null;continue;
+    }
     const mode=chosenRadio("stop"+i)||"free";
     modes[i]=mode;
     ats[i]=mode==="plan"?parseIntIn("stop"+i+"n",1,200):null;
@@ -272,8 +257,12 @@ function startGame(){
   $("playArea").classList.remove("hidden");
   drawDie(null);
   $("fb").className="msg";
-  $("fb").textContent=`新一局：先到 ${state.goal} 分。輪到 ${nameOf(0)}。課名只是趣味包裝，這裡沒有金錢或獎品。`;
-  state.log.push(`新一局開始，目標 ${state.goal} 分。${nameOf(0)} 停手打算：${planText(0)}`+(state.opp!=="solo"?`；${nameOf(1)} 停手打算：${planText(1)}`:"")+"。");
+  $("fb").textContent=`新一局：先到 ${state.goal} 分。輪到 ${nameOf(0)}。`;
+  let line=`新一局開始，目標 ${state.goal} 分。${nameOf(0)} 停手打算：${planText(0)}`;
+  if(state.opp==="friend") line+=`；${nameOf(1)} 停手打算：${planText(1)}。`;
+  else if(state.opp==="cpu") line+=`；電腦按自己的策略。`;
+  else line+="。";
+  state.log.push(line);
   render();
   return true;
 }
@@ -352,7 +341,7 @@ function doHold(){
   if(state.tot[state.cur]>=state.goal){
     state.over=true;render();
     $("fb").className="msg ok";
-    $("fb").textContent=`${who} 先到 ${state.goal} 分！回看紀錄，比較大家的停手打算和每輪結果。這節和真賭博無關。`;
+    $("fb").textContent=`${who} 先到 ${state.goal} 分！回看紀錄，比較大家的停手打算和每輪結果。`;
     state.log.unshift(`${who} 先到目標 ${state.goal} 分。`);
     renderLog();
     revealMathWhere();
@@ -380,38 +369,18 @@ function cpuPlay(){
   }
 }
 
-function setLevel(l){
-  state.level=l;
-  document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x.dataset.l===l));
-  $("compareBox").classList.toggle("hidden", l!=="challenge");
-  if(state.started) backToSetup();
-  else supportHint();
-}
 function syncOppPlans(){
-  const solo=$("opp").value==="solo";
-  $("plan1").style.display=solo?"none":"";
-  $("plan1leg").textContent=$("opp").value==="cpu"?"電腦的停手打算（只作紀錄；電腦按自己的內部策略，畫面不會寫出建議數字）":"玩家 2 的停手打算";
+  const opp=$("opp").value;
+  const hide=opp==="solo"||opp==="cpu";
+  $("plan1").style.display=hide?"none":"";
 }
-document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
 $("rollBtn").onclick=doRoll;$("holdBtn").onclick=doHold;
 $("startBtn").onclick=startGame;
 $("newBtn").onclick=backToSetup;
 $("opp").onchange=syncOppPlans;
-$("applyCmp").onclick=()=>{
-  const a=parseIntIn("cmpA",1,200), b=parseIntIn("cmpB",1,200);
-  if(a===null||b===null||a===false||b===false){
-    $("setupErr").textContent="請先在「停手分數甲」「停手分數乙」各輸入一個 1 至 200 的整數（不要留空）。";
-    return;
-  }
-  document.querySelector('input[name="stop0"][value="plan"]').checked=true;
-  document.querySelector('input[name="stop1"][value="plan"]').checked=true;
-  $("stop0n").value=String(a);$("stop1n").value=String(b);
-  $("opp").value="friend";syncOppPlans();
-  startGame();
-};
 
 $("teacherBtn").onclick=()=>{
-  openCard(`<div class="teacher"><h2>老師說明　第 6 節</h2>
+  openCard(`<div class="teacher"><h2>老師說明　第 6 節　智取分數</h2>
   <h3>學習目標</h3>
   <p>學生頁：『我能夠根據可能發生的結果比較風險和得益，判斷甚麼時候應該停。』</p>
   <h3>任務目的（學生頁）</h3>
@@ -419,11 +388,8 @@ $("teacherBtn").onclick=()=>{
   <ul><li>目標分數和停手分數由學生自己決定，畫面不會預先填好建議數字，也不會強迫停手。</li>
   <li>先玩，再談「為什麼有時該停」：再擲可能更高，也可能失去本輪分數。</li>
   <li>用紀錄比較不同停手打算（入袋幾分，或擲到 1 清零），不教期望值公式。</li>
-  <li>課名只是趣味包裝：不用真錢、不兌換獎品、畫面避免賭場風格。</li></ul>
-  <h3>分層（不要用固定數字代學生決定）</h3>
-  <ul><li>支援：顯示本輪擲了幾次，並提示「骰子有 6 面，其中 1 面是 1」。學生仍須自己定目標和停手打算。</li>
-  <li>基本：一般對戰，沒有額外提示。</li>
-  <li>挑戰：學生自己輸入兩個停手分數來比較（不預填）。到達自己的停手分數時只提醒「已到你定的停手分數」，不強制停手。</li></ul>
+  <li>本節為統一玩法（不再分支援／基本／挑戰）。到達自己的停手分數時只提醒，不強制停手。</li>
+  <li>對簡單電腦時，學生只需為自己選停手打算，不必替電腦填；電腦按內部策略決定是否停手，畫面不會寫出建議停手數字。</li></ul>
   <h3>數學在哪裏？（學生卡）</h3>
   <p>學生頁在有人先到目標分數後會顯示：『你比較「再擲」和「停手」兩種選擇的得失，思考什麼時候該停。數學能幫助我們比較風險和可能得到的分數，再作決定。』</p>
   <h3>課堂討論後可延伸（只給老師）</h3>
@@ -434,10 +400,77 @@ $("teacherBtn").onclick=()=>{
   <div class="btn-row"><button class="btn" id="tClose">關閉</button></div></div>`);
   $("tClose").onclick=closeCard;
 };
-drawDie(null);setLevel("support");syncOppPlans();
+drawDie(null);syncOppPlans();
 if(isTeacherMode()) $("teacherBtn").click();
-window._pig={state,startGame,backToSetup,validateSetup,doRoll,doHold,applyRoll,rollValue,nameOf,planText,
+
+window._pig={state,startGame,backToSetup,validateSetup,doRoll,doHold,applyRoll,rollValue,nameOf,planText,syncOppPlans,
   flush(){ if(state._tm){clearTimeout(state._tm); state._tm=null; nextPlayer();} }};
+
+/* ?selftest=1：僅主控台／頁面報告，不收集個人資料 */
+(function selfTest(){
+  if(!/(?:^|[?&])selftest=1(?:&|$)/.test(location.search||"")) return;
+  const t=[];
+  function ok(name,cond,detail){ t.push((cond?"PASS":"FAIL")+" "+name+(detail?" :: "+detail:"")); }
+  const body=document.body.innerText;
+  const studentText=(()=>{
+    const clone=document.body.cloneNode(true);
+    clone.querySelectorAll("script,style,#ov,#selftestOut").forEach(el=>el.remove());
+    return clone.innerText;
+  })();
+  ok("title 智取分數", document.title.indexOf("智取分數")!==-1);
+  ok("h1 智取分數", document.querySelector("h1") && document.querySelector("h1").innerText.indexOf("智取分數")!==-1);
+  ok("no 豪賭客", studentText.indexOf("豪賭客")===-1);
+  ok("no Pig 骰子", studentText.indexOf("Pig 骰子")===-1);
+  ok("no 賭博", studentText.indexOf("賭博")===-1);
+  ok("no 賭場", studentText.indexOf("賭場")===-1);
+  ok("no 真錢", studentText.indexOf("真錢")===-1);
+  ok("no level buttons", !document.querySelector(".levels, button.lv"));
+  ok("no compareBox", !$("compareBox"));
+  ok("no supportHint", !$("supportHint"));
+  ok("plan0 visible default", $("plan0") && $("plan0").style.display!=="none");
+  ok("plan1 visible for friend", $("opp").value==="friend" && $("plan1").style.display!=="none");
+  $("goal").value="20";
+  document.querySelector('input[name="stop0"][value="free"]').checked=true;
+  $("opp").value="cpu"; syncOppPlans();
+  ok("plan1 hidden for cpu", $("plan1").style.display==="none");
+  ok("plan0 still visible for cpu", $("plan0").style.display!=="none");
+  ok("validate cpu without plan1 ok", validateSetup()==="");
+  document.querySelector('input[name="stop0"][value="plan"]').checked=true;
+  $("stop0n").value="";
+  ok("validate still needs player 1 plan", validateSetup()!=="");
+  document.querySelector('input[name="stop0"][value="free"]').checked=true;
+  $("opp").value="friend"; syncOppPlans();
+  ok("plan1 visible again for friend", $("plan1").style.display!=="none");
+  ok("validate friend needs plan2", validateSetup()!=="");
+  document.querySelector('input[name="stop1"][value="free"]').checked=true;
+  ok("validate friend with both plans ok", validateSetup()==="");
+  $("opp").value="solo"; syncOppPlans();
+  ok("plan1 hidden for solo", $("plan1").style.display==="none");
+  ok("validate solo ok", validateSetup()==="");
+  $("opp").value="cpu"; syncOppPlans();
+  const started=startGame();
+  ok("cpu start without plan1", started===true);
+  ok("cpu plan text", planText(1)==="電腦按自己的策略");
+  ok("cpu planSum wording", $("planSum").innerText.indexOf("電腦：按自己的策略")!==-1);
+  ok("cpu planSum not fake student plan", $("planSum").innerText.indexOf("電腦　停手打算")===-1);
+  ok("start fb no 趣味包裝", $("fb").textContent.indexOf("趣味包裝")===-1 && $("fb").textContent.indexOf("金錢")===-1);
+  /* finish quickly without gambling sentence */
+  state.turn=20; state.tot[0]=0; state.cur=0; state.busy=false; state.over=false;
+  doHold();
+  ok("end message keeps 回看紀錄", $("fb").textContent.indexOf("回看紀錄")!==-1);
+  ok("end message no 賭博", $("fb").textContent.indexOf("賭博")===-1);
+  ok("math-where revealed", !$("mathWhere").classList.contains("hidden"));
+  ok("no 期望值 on student card", $("mathWhere").innerText.indexOf("期望值")===-1);
+  ok("back still hidden in student mode", $("backHub").classList.contains("hidden") || isTeacherMode());
+  const box=document.createElement("pre");
+  box.id="selftestOut";
+  box.style.cssText="white-space:pre-wrap;font-size:14px;padding:12px;background:#fff;border:2px solid #ddd;margin:12px";
+  const fail=t.filter(x=>x.indexOf("FAIL")===0);
+  box.textContent=t.join("\n")+"\n\n"+(fail.length?"RESULT FAIL "+fail.length:"RESULT PASS");
+  document.body.appendChild(box);
+  document.title=(fail.length?"FAIL:":"PASS ")+document.title;
+  console.log(box.textContent);
+})();
 </script>
 </body>
 </html>
