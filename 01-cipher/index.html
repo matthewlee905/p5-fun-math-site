@@ -4,72 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>第 1 節　密碼解碼員</title>
+<title>第 1 節　怎樣不讓途中的人讀到訊息？</title>
 <link rel="stylesheet" href="../css/common.css">
 <style>
-.wheel-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
-#wheel{width:min(100%,340px);height:auto;aspect-ratio:1/1;min-height:220px;touch-action:manipulation}
-.legend{flex:1;min-width:240px}
-.pair{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;font-weight:800;text-align:center;font-size:15px}
-.pair div{background:#fff7ed;border-radius:8px;padding:6px 0;line-height:1.3}
-.pair .from{color:#9a3412}
-.pair .to{color:#1d4ed8}
-.shift-box{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
-.shift-box .n{font-size:40px;font-weight:900;min-width:64px;text-align:center;color:#c2410c}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
-.tab{min-height:48px;padding:8px 16px;border-radius:14px;font-size:18px;font-weight:800;background:#fff;color:#9a3412;border:3px solid #ea580c;box-shadow:0 3px 0 #c2410c;cursor:pointer}
-.tab.on{background:#ea580c;color:#fff;border-color:#c2410c;font-weight:900;text-decoration:underline;text-underline-offset:4px;box-shadow:0 3px 0 #7c2d12}
+.tab{min-height:48px;padding:8px 14px;border-radius:14px;font-size:17px;font-weight:800;background:#fff;color:#9a3412;border:3px solid #ea580c;box-shadow:0 3px 0 #c2410c;cursor:pointer}
+.tab.on{background:#ea580c;color:#fff;border-color:#c2410c;text-decoration:underline;text-underline-offset:4px;box-shadow:0 3px 0 #7c2d12}
+.tab.opt{border-style:dashed;color:#92400e;border-color:#f59e0b;box-shadow:0 3px 0 #d97706}
+.tab.opt.on{background:#f59e0b;color:#fff;border-style:solid}
 .tab:active{transform:translateY(2px);box-shadow:0 1px 0 #c2410c}
-.letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.letters button{width:44px;height:44px;min-height:44px;border-radius:10px;font-size:18px;font-weight:900;background:#fff;border:2px solid #e7d3ae}
-.letters button.on{background:#fb923c;color:#fff;border-color:#c2410c}
+.scene{background:#eff6ff;border:3px solid #93c5fd;border-radius:18px;padding:14px 16px;margin:8px 0 12px}
+.scene .lab{font-size:14px;font-weight:900;color:#1d4ed8;margin:0 0 6px}
+.scene p{margin:0 0 8px;font-size:19px;line-height:1.55;font-weight:650}
+.scene p:last-child{margin-bottom:0}
+.key-pill{display:inline-flex;align-items:center;gap:8px;background:#fff7ed;border:3px solid #fb923c;border-radius:999px;padding:8px 16px;font-size:22px;font-weight:900;color:#c2410c;margin:6px 0}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0}
+.word-btn{min-height:64px;border-radius:16px;border:3px solid #bfdbfe;background:#fff;font-size:18px;font-weight:800;padding:10px 12px;text-align:left;box-shadow:0 3px 0 #93c5fd}
+.word-btn .en{display:block;font-size:24px;letter-spacing:.08em;color:#1e3a8a}
+.word-btn .zh{display:block;font-size:16px;font-weight:700;color:#4b5563;margin-top:2px}
+.word-btn.on{background:#dbeafe;border-color:#2563eb}
+.cipher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.cipher-card{min-height:72px;border-radius:16px;border:3px dashed #f59e0b;background:#fffbeb;padding:12px;text-align:center;cursor:pointer;box-shadow:0 3px 0 #fbbf24}
+.cipher-card .ciph{font-size:28px;font-weight:900;letter-spacing:.18em;color:#92400e}
+.cipher-card .k{font-size:16px;font-weight:800;color:#b45309;margin-top:4px}
+.cipher-card.on{background:#fef3c7;border-style:solid;border-color:#d97706}
+.note-box{background:#fffbeb;border:3px solid #fcd34d;border-radius:14px;padding:12px 14px;font-size:18px;line-height:1.5;font-weight:650;margin:8px 0}
+.note-box.blue{background:#eff6ff;border-color:#93c5fd}
+.note-box.green{background:#ecfdf5;border-color:#6ee7b7}
+.src{font-size:34px;font-weight:900;letter-spacing:.18em;text-align:center;margin:8px 0}
+.zh-line{text-align:center;font-size:20px;font-weight:800;color:#4b5563;margin:0 0 8px}
 .slot-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
-.slot{width:52px;height:58px;border:3px solid #e7d3ae;border-radius:12px;font-size:28px;font-weight:900;text-align:center;text-transform:uppercase;padding:0}
+.slot{width:52px;height:58px;border:3px solid #e7d3ae;border-radius:12px;font-size:28px;font-weight:900;text-align:center;text-transform:uppercase;padding:0;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#1f2937}
 .slot.ok{border-color:#059669;background:#ecfdf5}
 .slot.bad{border-color:#e11d48;background:#fff1f2}
-.src{font-size:36px;font-weight:900;letter-spacing:.2em;text-align:center;margin:6px 0}
-.slip{background:#fffbeb;border:4px dashed #f59e0b;border-radius:20px;padding:18px;text-align:center}
-.slip .big{font-size:40px;font-weight:900;letter-spacing:.2em;margin:8px 0}
-.swap-steps{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;padding:0;list-style:none;cursor:default;-webkit-user-select:none;user-select:none}
-.swap-steps .st{flex:1;min-width:140px;min-height:48px;padding:8px 10px;border-radius:14px;background:#fff7ed;color:#9a3412;font-weight:700;font-size:16px;line-height:1.35;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:none;border:2px solid #fed7aa;cursor:default;pointer-events:none;outline:none}
-.swap-steps .st.on{background:#fdba74;border-color:#c2410c;color:#7c2d12;font-weight:900}
-.hidekey-opt{display:flex;align-items:center;gap:10px;min-height:48px;margin:10px 0;padding:8px 12px;border:2px solid #e7d3ae;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;background:#fff}
-.hidekey-opt input{width:24px;height:24px;flex-shrink:0}
+.letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.letters button{width:44px;height:44px;border-radius:10px;font-size:18px;font-weight:900;background:#fff;border:2px solid #e7d3ae}
+.letters button.on{background:#fb923c;color:#fff;border-color:#c2410c}
+.wheel-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:8px}
+#wheel{width:min(100%,300px);height:auto;aspect-ratio:1/1}
+.legend{flex:1;min-width:220px}
+.pair{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;font-weight:800;text-align:center;font-size:13px}
+.pair div{background:#fff7ed;border-radius:6px;padding:4px 0;line-height:1.25}
+.pair .from{color:#9a3412}
+.pair .to{color:#1d4ed8}
+.progress{display:block;margin:2px 0 12px;font-size:17px;line-height:1.55;font-weight:600;color:#4b5563}
+.progress .prog-item{display:inline;margin-right:.55em}
+.progress .prog-item.done{color:#047857;font-weight:800}
+.sentence-card{background:#f5f3ff;border:3px solid #c4b5fd;border-radius:18px;padding:16px;text-align:center;margin:8px 0}
+.sentence-card .plain{font-size:26px;font-weight:900;margin:4px 0}
+.sentence-card .zh{font-size:20px;font-weight:800;color:#5b21b6}
+.sentence-card .join{font-size:28px;font-weight:900;letter-spacing:.2em;margin:10px 0;color:#1e1b4b}
 .pig-grid{display:grid;grid-template-columns:repeat(13,1fr);gap:8px}
 .pig-cell{background:#fff;border:2px solid #e7d3ae;border-radius:10px;padding:6px;text-align:center;font-weight:800}
-.pig-cell svg{width:40px;height:40px;margin:0 auto}
-.warn-han{background:#fff1f2;border:3px solid #fb7185;border-radius:14px;padding:10px 12px;font-size:18px;margin:8px 0}
-.progress{display:block;margin:2px 0 14px;padding:0;border:none;background:transparent;box-shadow:none;font-size:17px;line-height:1.55;font-weight:600;color:#4b5563;cursor:default;-webkit-user-select:none;user-select:none}
-.progress .progress-title{font-weight:700;color:#374151}
-.progress .prog-item{display:inline;margin:0 .55em 0 0;padding:0;border:none;border-radius:0;background:none;box-shadow:none;font-weight:600;color:#4b5563;cursor:default}
-.progress .prog-item.done{color:#047857;font-weight:800}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.pig-cell svg{width:36px;height:36px;margin:0 auto}
+.opt-banner{background:#fef3c7;border:3px dashed #f59e0b;border-radius:14px;padding:10px 12px;font-size:17px;font-weight:700;color:#92400e;margin:0 0 10px}
 </style>
 </head>
 <body>
-<noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裡觀看）。本遊戲需要瀏覽器執行。</div></noscript>
+<noscript><div class="noscript">請用 Safari 打開這個檔案（不要只在對話預覽裏觀看）。本遊戲需要瀏覽器執行。</div></noscript>
 <div class="app">
   <div class="topbar">
     <a class="back hidden" id="backHub" href="../index.html?teacher=1" aria-hidden="true">← 返回總覽</a>
-    <div class="brand"><h1><span class="lesson">第 1 節</span>密碼解碼員</h1></div>
+    <div class="brand"><h1><span class="lesson">第 1 節</span>怎樣不讓途中的人讀到訊息？</h1></div>
   </div>
   <div class="learn-goal" role="note">
     <div class="lab">🎯 學習目標</div>
-    <p>我能夠發現和運用規律，把資料按規則轉換，再按相反方向還原。</p>
+    <p>① 我能夠用自己的話說出：如果訊息用可直接讀懂的原文經過平台，供應商就有機會看到內容；先把訊息上鎖（加密），可以讓只有寄件和收件的人打開。<br>② 我能夠用指定的移位規則，把教師提供的短英文詞和一句指定短句加密，再用同一規則還原。</p>
   </div>
   <div class="mission">
     <div class="lab">任務目的</div>
-    <p>① 用一個移位數字，把一個英文字變成秘密暗號（可先用 +3）。<br>② 用同一個數字，把暗號變回原來的字。也可以和同學交換暗號再互變。<br>③ 由淺入深完成各分頁任務。只用英文字母，不要用中文。</p>
+    <p>① 用鑰匙 +3，把詞庫裏的短英文詞加密成暗號。<br>② 用同一鑰匙 +3，把教師密文卡上的暗號還原成原來的字（卡上只見密文和鑰匙）。<br>③ 再練習稍長的課堂用詞，以及全班指定短句。<br>④ 只用英文字母。凱撒密碼只是課堂簡單體驗，不是現在通訊軟件真正使用的方法。</p>
   </div>
 
-  <p class="msg hint" id="pathNote">由淺入深任務：① 轉盤 → ② 加密 → ③ 解密 → ④ 交換 → ⑤ 未知鑰匙 → ⑥ 豬圈延伸。全部同學走同一條路徑。</p>
-  <div class="tabs" id="tabs" role="tablist" aria-label="練習分頁"></div>
+  <div class="scene" id="sceneCard" role="note">
+    <div class="lab">開首情景</div>
+    <p>想像：阿 A 發一則訊息給阿 B。這則訊息會先經過平台供應商，再送到阿 B。</p>
+    <p><b>如果</b>訊息用可直接讀懂的原文經過平台，供應商就有機會看到內容。有沒有辦法，讓只有寄件和收件的人打得開？</p>
+    <p>好像把信放進盒子上鎖再交給郵差：郵差負責傳送，但打不開盒子。今天用很簡單的凱撒密碼，體驗「先上鎖（加密），再用同一規則打開（解密）」。這只是課堂體驗，不是現在通訊軟件真正使用的方法。</p>
+  </div>
+
+  <p class="msg hint" id="pathNote">共同任務：① 短詞加密 → ② 短詞解密（密文卡）→ ③ 練習用短密碼 → ④ 指定短句。之後若有時間，可選：⑤ 未知鑰匙、⑥ 豬圈。全部同學走同一條路徑，沒有先選難度。鑰匙統一 +3。</p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="任務"></div>
   <p class="progress" id="progress" role="status" aria-live="polite" aria-atomic="true"></p>
   <div id="main"></div>
 
   <aside class="math-where hidden" id="mathWhere" role="note" aria-hidden="true">
     <div class="lab">📐 數學在哪裏？</div>
-    <p>你剛才用同一個規則，把英文字變成暗號，又能把它變回來。數學裏也常常要找出規律，再按規則轉換和還原。</p>
+    <p>傳送訊息時，我們希望只有對方能讀懂。你剛才用同一個規則，把英文字變成暗號，又能把它變回來。數學既能幫助我們把訊息上鎖和開鎖，也曾幫助人們拆解更複雜的密碼。</p>
   </aside>
   <footer class="teacher-entry"><button class="tbtn" id="teacherBtn">老師說明</button></footer>
 </div>
@@ -77,553 +98,559 @@
 <script src="../js/common.js"></script>
 <script>
 const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const state={level:"support",shift:3,mode:"wheel",doneEnc:false,doneDec:false,pick:-1,slots:[],secret:"",showAns:false};
-const WORDS={
-  support:["CAT","DOG","SUN","MAP","HAT","BUS","PEN","RED","BOOK","FISH"],
-  basic:["HELLO","APPLE","MATH","WATER","HOUSE","SMILE","CLOUD","BREAD"],
-  challenge:["GOODLUCK","WELLDONE","TRYAGAIN","MATHISFUN","PLAYFAIR"]
-};
-const TEACHER_SECRET={cipher:"ZHOFRPH",shift:3,plain:"WELCOME"}; // 全班密語彩蛋，無個人資料
+const KEY=3;
 
-function hasHan(s){return /[\u3400-\u9FFF]/.test(s);}
+const SHORT_WORDS=[
+  {en:"CAT",zh:"貓",cipher:"FDW"},
+  {en:"DOG",zh:"狗",cipher:"GRJ"},
+  {en:"SUN",zh:"太陽",cipher:"VXQ"},
+  {en:"MAP",zh:"地圖",cipher:"PDS"},
+  {en:"HAT",zh:"帽子",cipher:"KDW"},
+  {en:"BUS",zh:"巴士",cipher:"EXV"},
+  {en:"PEN",zh:"筆",cipher:"SHQ"},
+  {en:"RED",zh:"紅色",cipher:"UHG"},
+  {en:"BOOK",zh:"書",cipher:"ERRN"},
+  {en:"FISH",zh:"魚",cipher:"ILVK"}
+];
+const PRACTICE_WORDS=[
+  {en:"HELLO",zh:"你好",cipher:"KHOOR"},
+  {en:"APPLE",zh:"蘋果",cipher:"DSSOH"},
+  {en:"MATH",zh:"數學",cipher:"PDWK"},
+  {en:"WATER",zh:"水",cipher:"ZDWHU"},
+  {en:"HOUSE",zh:"房子",cipher:"KRXVH"},
+  {en:"SMILE",zh:"微笑",cipher:"VPLOH"},
+  {en:"CLOUD",zh:"雲",cipher:"FORXG"},
+  {en:"BREAD",zh:"麵包",cipher:"EUHDG"}
+];
+const SENTENCE={plainShow:"I LIKE MATH",zh:"我喜歡數學",joined:"ILIKEMATH",cipher:"LOLNHPDWK"};
+
+const state={
+  mode:"t1",
+  done:{t1:false,t2:false,t3:false,t4:false},
+  t1Word:null,
+  pick:null,
+  slots:[],
+  focus:-1,
+  unknownGuess:null
+};
+
 function onlyAZ(s){return (s||"").toUpperCase().replace(/[^A-Z]/g,"");}
 function caesar(text,shift,decode){
   const n=((Number(shift)||0)%26+26)%26;
   const k=decode?(26-n)%26:n;
-  let out="",hadHan=hasHan(text),skipped=false;
+  let out="";
   for(const raw of text){
     const ch=raw.toUpperCase();
     if(ch>="A"&&ch<="Z") out+=String.fromCharCode((ch.charCodeAt(0)-65+k)%26+65);
-    else if(/\s/.test(raw)) skipped=true;
-    else if(!hasHan(raw)) skipped=true;
   }
-  return {out,hadHan,skipped};
+  return out;
 }
-function hanWarn(){return `<div class="warn-han">凱撒密碼只處理 26 個大寫英文字母（A–Z），<b>不能直接加密漢字</b>。請改用短英文單詞，例如 MATH、HELLO、APPLE。</div>`;}
+function keyPill(){return `<div class="key-pill" aria-label="鑰匙">鑰匙 <b>+${KEY}</b>（全班統一，不可改）</div>`;}
+
+function drawWheel(){
+  const rO=140,rI=95,cx=160,cy=160;
+  let svg=`<svg id="wheel" viewBox="0 0 320 320" width="320" height="320" xmlns="http://www.w3.org/2000/svg" aria-label="凱撒轉盤（核對用）">`;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${rO}" fill="#fff7ed" stroke="#ea580c" stroke-width="4"/>`;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${rI}" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/>`;
+  for(let i=0;i<26;i++){
+    const a=(-90+i*360/26)*Math.PI/180;
+    const a2=(-90+(i+KEY)*360/26)*Math.PI/180;
+    const x1=cx+(rO-18)*Math.cos(a), y1=cy+(rO-18)*Math.sin(a);
+    const x2=cx+(rI-18)*Math.cos(a2), y2=cy+(rI-18)*Math.sin(a2);
+    svg+=`<text x="${x1}" y="${y1}" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="800" fill="#9a3412">${ALPHA[i]}</text>`;
+    svg+=`<text x="${x2}" y="${y2}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="#1d4ed8">${ALPHA[i]}</text>`;
+  }
+  svg+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="900" fill="#c2410c">+${KEY}</text>`;
+  svg+=`</svg>`;
+  return svg;
+}
+function tableHtml(){
+  let cells="";
+  for(let i=0;i<26;i++){
+    const to=ALPHA[(i+KEY)%26];
+    cells+=`<div><span class="from">${ALPHA[i]}</span><br>↓<br><span class="to">${to}</span></div>`;
+  }
+  return `<div class="pair">${cells}</div><p style="font-size:15px;font-weight:700;color:#4b5563;margin:8px 0 0">外圈／上行＝明文，內圈／下行＝密文。加密：明文→密文；解密：同一鑰匙，反向查找。</p>`;
+}
+function wheelPanel(){
+  return `<div class="panel"><h3>需要時可看轉盤／對照表</h3><div class="wheel-wrap">${drawWheel()}<div class="legend">${tableHtml()}</div></div></div>`;
+}
+
+function letterPad(){
+  return `<div class="letters" id="pad">${ALPHA.split("").map(ch=>`<button type="button" data-ch="${ch}">${ch}</button>`).join("")}<button type="button" data-ch="⌫" style="width:auto;padding:0 12px">刪除</button></div>`;
+}
+function slotRow(len){
+  const slots=[];
+  for(let i=0;i<len;i++){
+    const v=state.slots[i]||"";
+    const on=state.focus===i?' style="outline:3px solid #2563eb"':'';
+    slots.push(`<button type="button" class="slot" id="slot${i}" data-i="${i}" aria-label="第 ${i+1} 格"${on}>${v||"·"}</button>`);
+  }
+  return `<div class="slot-row" id="slots">${slots.join("")}</div>`;
+}
+function ensureSlots(len){
+  if(state.slots.length!==len) state.slots=Array(len).fill("");
+  if(state.focus<0||state.focus>=len) state.focus=0;
+}
 
 function renderTabs(){
   const tabs=[
-    {id:"wheel",n:"① 轉盤"},
-    {id:"enc",n:"② 加密"},
-    {id:"dec",n:"③ 解密"},
-    {id:"swap",n:"④ 交換"},
-    {id:"unknown",n:"⑤ 未知鑰匙"},
-    {id:"pigpen",n:"⑥ 豬圈延伸"}
+    {id:"t1",n:"① 短詞加密"},
+    {id:"t2",n:"② 短詞解密"},
+    {id:"t3",n:"③ 練習用短密碼"},
+    {id:"t4",n:"④ 指定短句"},
+    {id:"unk",n:"⑤ 未知鑰匙",opt:true},
+    {id:"pig",n:"⑥ 豬圈",opt:true}
   ];
   const el=$("tabs");el.innerHTML="";
   tabs.forEach(t=>{
     const b=document.createElement("button");
     b.type="button";
-    b.className="tab"+(state.mode===t.id?" on":"");
+    b.className="tab"+(t.opt?" opt":"")+(state.mode===t.id?" on":"");
     b.textContent=t.n;
     b.setAttribute("role","tab");
     b.setAttribute("aria-selected",state.mode===t.id?"true":"false");
-    b.onclick=()=>{state.mode=t.id;state.showAns=false;render();};
+    b.onclick=()=>{state.mode=t.id;state.pick=null;state.slots=[];state.focus=-1;state.unknownGuess=null;render();};
     el.appendChild(b);
   });
-  if(!tabs.some(t=>t.id===state.mode)) state.mode="wheel";
+}
+function renderProgress(){
+  const items=[
+    ["t1","任務一加密"],
+    ["t2","任務二解密"],
+    ["t3","任務三練習詞"],
+    ["t4","任務四短句"]
+  ];
+  $("progress").innerHTML=items.map(([k,lab])=>{
+    const ok=state.done[k];
+    return `<span class="prog-item${ok?" done":""}">${ok?"✓":"○"} ${lab}</span>`;
+  }).join("");
+  if(state.done.t1&&state.done.t2&&state.done.t3&&state.done.t4) revealMathWhere();
 }
 
-function shiftButtons(lock){
-  const can=true;
-  return `<div class="shift-box">
-    <button class="btn" id="shMinus" ${can?"":"disabled"}>−</button>
-    <div>鑰匙 <span class="n" id="shN">+${state.shift}</span></div>
-    <button class="btn" id="shPlus" ${can?"":"disabled"}>+</button>
-  </div>`;
-}
-function bindShift(){
-  const set=d=>{state.shift=Math.max(1,Math.min(25,state.shift+d));render();};
-  if($("shMinus"))$("shMinus").onclick=()=>set(-1);
-  if($("shPlus"))$("shPlus").onclick=()=>set(1);
-}
-
-function drawWheel(){
-  const s=state.shift,cx=160,cy=160,Ro=140,Ri=95;
-  let svg=`<svg id="wheel" viewBox="0 0 320 320" width="320" height="320" xmlns="http://www.w3.org/2000/svg" aria-label="凱撒轉盤">
-    <circle cx="${cx}" cy="${cy}" r="150" fill="#fff7ed" stroke="#fb923c" stroke-width="4"/>
-    <circle cx="${cx}" cy="${cy}" r="112" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
-    <circle cx="${cx}" cy="${cy}" r="62" fill="#fff"/>
-    <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="18" font-weight="800" fill="#c2410c">鑰匙</text>
-    <text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="28" font-weight="900" fill="#c2410c">+${s}</text>`;
-  for(let i=0;i<26;i++){
-    const a=(i/26)*Math.PI*2-Math.PI/2;
-    const x1=cx+Math.cos(a)*Ro,y1=cy+Math.sin(a)*Ro;
-    const x2=cx+Math.cos(a)*Ri,y2=cy+Math.sin(a)*Ri;
-    svg+=`<text x="${x1}" y="${y1+6}" text-anchor="middle" font-size="15" font-weight="800" fill="#9a3412">${ALPHA[i]}</text>`;
-    const j=(i+s)%26;
-    svg+=`<text x="${x2}" y="${y2+6}" text-anchor="middle" font-size="15" font-weight="800" fill="#075985">${ALPHA[j]}</text>`;
-  }
-  svg+=`<text x="${cx}" y="18" text-anchor="middle" font-size="12" fill="#9a3412">外圈＝明文</text>`;
-  svg+=`</svg>`;
-  return svg;
-}
-function tableHtml(){
-  const s=state.shift;
-  let h='<div class="pair">';
-  for(let i=0;i<26;i++){
-    h+=`<div><span class="from">${ALPHA[i]}</span><br>↓<br><span class="to">${ALPHA[(i+s)%26]}</span></div>`;
-  }
-  return h+"</div><p style='margin:8px 0 0;color:#4b5563'>外圈／上一行是明文，下一行是密文。解密時反向找：看到密文，找回上面的明文。</p>";
-}
-
-function letterPad(target){
-  let h='<div class="letters">';
-  for(const ch of ALPHA){
-    h+=`<button type="button" data-ch="${ch}">${ch}</button>`;
-  }
-  h+=`<button type="button" data-ch="⌫">⌫</button></div>`;
-  return h;
-}
-
-function practiceView(kind){
-  const isEnc=kind==="enc";
-  const title=isEnc?"① 先自己想，再核對加密":"② 先自己想，再核對解密";
-  const srcLabel=isEnc?"明文":"密文";
-  const dstLabel=isEnc?"你寫出的密文":"你寫出的明文";
-  const src=state.secret;
-  const slots=src.split("").map((ch,i)=>`<input class="slot" maxlength="1" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" data-i="${i}" value="${state.slots[i]||""}" aria-label="${dstLabel}第${i+1}個字母">`).join("");
-  return `<div class="panel">
-    <h2>${title}</h2>
-    <p>請先用紙筆或轉盤仔細想想，把答案填進空格，再按「核對」。不要還未想就看答案。</p>
-    ${shiftButtons(false)}
-    <div class="lab">${srcLabel}</div>
-    <div class="src">${src.split("").join(" ")}</div>
-    <div class="lab">${dstLabel}</div>
-    <div class="slot-row" id="slots">${slots}</div>
-    ${letterPad()}
-    <div class="btn-row">
-      <button class="btn btn-primary" id="checkBtn">✅ 核對</button>
-      <button class="btn" id="nextBtn">換一詞</button>
-      <button class="btn btn-ghost" id="customBtn">用我們自己的詞</button>
-    </div>
-    <div class="msg" id="fb">填好空格後按「核對」。本節會略過空格，只處理 A–Z。</div>
-  </div>
-  <div class="panel"><h3>需要時可看轉盤</h3><div class="wheel-wrap">${drawWheel()}<div class="legend">${tableHtml()}</div></div></div>`;
-}
-
-function renderWheel(){
-  return `<div class="panel">
-    <h2>轉盤與對照表</h2>
-    <p>旋轉鑰匙（移位格數），看每個明文字母會變成哪個密文。建議先固定 <b>+3</b> 練習。</p>
-    ${shiftButtons(false)}
-    <div class="wheel-wrap">${drawWheel()}<div class="legend">${tableHtml()}</div></div>
-    <p class="msg">例如鑰匙 +3：A→D、B→E、X→A（到了 Z 會循環回 A）。加密是明文→密文；解密用同一把鑰匙，反向找回明文。</p>
-  </div>`;
-}
-
-function resetSwap(){
-  swap={phase:1,plain:"",cipher:"",shift:state.shift,guess:"",hideKey:false,revealed:false};
-}
-function swapStepsHtml(cur){
-  const items=["① A 秘密加密","② 遮住後交給 B","③ B 解密","④ 一起對答案"];
-  return `<div class="swap-steps" role="list" aria-label="交換步驟">${items.map((t,i)=>`<div class="st${i+1===cur?" on":""}" role="listitem"${i+1===cur?" aria-current=\"step\"":""}>${t}</div>`).join("")}</div>`;
-}
-function clearSwapFields(){
-  ["swapPlain","swapCipher","swapGuess"].forEach(id=>{
-    const el=$(id); if(!el) return;
-    el.value="";
-    el.defaultValue="";
-    el.setAttribute("placeholder","");
-    el.removeAttribute("value");
-    el.remove();
+function bindSlotsAndPad(){
+  document.querySelectorAll(".slot").forEach(el=>{
+    el.onclick=()=>{state.focus=Number(el.dataset.i);document.querySelectorAll(".letters button").forEach(b=>b.classList.remove("on"));};
+  });
+  document.querySelectorAll("#pad button").forEach(b=>{
+    b.onclick=()=>{
+      const ch=b.dataset.ch;
+      if(state.focus<0) state.focus=0;
+      if(ch==="⌫"){
+        state.slots[state.focus]="";
+        renderKeep();
+        return;
+      }
+      state.slots[state.focus]=ch;
+      if(state.focus<state.slots.length-1) state.focus++;
+      renderKeep();
+    };
   });
 }
-function bindSwapShift(keep){
-  const bump=d=>{
-    state.shift=Math.max(1,Math.min(25,state.shift+d));
-    if($("shN")) $("shN").textContent="+"+state.shift;
-    if(keep){
-      const a=$("swapPlain")&&$("swapPlain").value;
-      const c=$("swapCipher")&&$("swapCipher").value;
-      const g=$("swapGuess")&&$("swapGuess").value;
-      if($("tryOut")) $("tryOut").textContent=caesar(swap.cipher,state.shift,true).out.split("").join(" ");
-      if($("shN")) $("shN").textContent="+"+state.shift;
-      if(a!==undefined&&$("swapPlain")) $("swapPlain").value=a;
-      if(c!==undefined&&$("swapCipher")) $("swapCipher").value=c;
-      if(g!==undefined&&$("swapGuess")) $("swapGuess").value=g;
-    }
-  };
-  if($("shMinus")) $("shMinus").onclick=()=>bump(-1);
-  if($("shPlus")) $("shPlus").onclick=()=>bump(1);
-}
-function swapSlip(showKey){
-  const key=showKey?`<div>鑰匙　<b>+${swap.shift}</b></div>`:`<div>這次沒有顯示鑰匙，請自己試。</div>`;
-  return `<div class="slip"><div>暗號</div><div class="big">${swap.cipher.split("").join(" ")}</div>${key}</div>`;
-}
-function restartSwap(){
-  clearSwapFields();
-  resetSwap();
+function renderKeep(){
+  const mode=state.mode, pick=state.pick, slots=state.slots.slice(), focus=state.focus, ug=state.unknownGuess;
   render();
+  state.pick=pick; state.slots=slots; state.focus=focus; state.unknownGuess=ug; state.mode=mode;
+  // re-paint slots without full reset of pick: call mode renderer pieces
+  $("main").innerHTML=viewForMode();
+  bindAll();
 }
 
-function renderSwap(){
-  return `<div class="panel" id="swapBox">
-    <h2>交換密文（二人一機）</h2>
-    <div id="swapStepsHost"></div>
-    <p>二人共用一部 iPad。不要用真實姓名或班號，只用英文字母。</p>
-    <div id="swapStep"></div>
-  </div>`;
-}
-
-let swap={phase:1,plain:"",cipher:"",shift:3,guess:"",hideKey:false,revealed:false};
-
-function renderSwapStep(){
-  const box=$("swapStep"); if(!box) return;
-  const host=$("swapStepsHost");
-  const showKey=!swap.hideKey;
-  if(host){
-    const cur=swap.phase===1?1:swap.phase===2?2:swap.phase===3?3:4;
-    host.innerHTML=swapStepsHtml(cur);
-  }
-  if(swap.phase===1){
-    const hideOpt=`<label class="hidekey-opt"><input type="checkbox" id="swapHideKey"${swap.hideKey?" checked":""}> 交給同學 B 時不顯示鑰匙（未知鑰匙）</label>`;
-    box.innerHTML=`${hanWarn()}
-      <label class="lab">同學 A：輸入原來的字（短英文單詞）</label>
-      <input id="swapPlain" type="text" maxlength="16" placeholder="例如 HELLO" autocomplete="off" autocorrect="off" spellcheck="false">
-      ${shiftButtons(true)}
-      ${hideOpt}
-      <label class="lab">先自己寫出暗號，再核對</label>
-      <input id="swapCipher" type="text" maxlength="16" placeholder="你寫出的暗號" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase">
-      <div class="btn-row">
-        <button class="btn btn-primary" id="swapCheck">✅ 核對加密</button>
-      </div>
-      <div class="msg" id="swapFb">寫好後按核對。對了以後，再按「遮住，交給同學 B」。</div>`;
-    bindSwapShift(true);
-    if($("swapHideKey")) $("swapHideKey").onchange=()=>{swap.hideKey=$("swapHideKey").checked;};
-    $("swapCheck").onclick=()=>{
-      const raw=$("swapPlain").value;
-      const p=onlyAZ(raw);
-      const g=onlyAZ($("swapCipher").value);
-      if($("swapHideKey")) swap.hideKey=$("swapHideKey").checked;
-      if(hasHan(raw)){$("swapFb").className="msg warn";$("swapFb").textContent="不能直接加密漢字，請改用英文單詞。";return;}
-      if(p.length<2){$("swapFb").className="msg warn";$("swapFb").textContent="請輸入至少 2 個英文字母。";return;}
-      const right=caesar(p,state.shift,false).out;
-      if(g!==right){$("swapFb").className="msg warn";$("swapFb").textContent="還未相符。再看轉盤，逐個字母試一次。暫時不顯示完整答案。";return;}
-      swap.plain=p;swap.cipher=right;swap.shift=state.shift;swap.phase=2;swap.revealed=false;
-      state.doneEnc=true;updateProgress();renderSwapStep();
-    };
-  }else if(swap.phase===2){
-    const hideOpt=`<label class="hidekey-opt"><input type="checkbox" id="swapHideKey"${swap.hideKey?" checked":""}> 交給同學 B 時不顯示鑰匙（未知鑰匙）</label>`;
-    box.innerHTML=`${hideOpt}
-      <p>暗號已核對正確。請先按「遮住，交給同學 B」，才把 iPad 交給同學。</p>
-      <div class="lab">原來的字（只有同學 A 看得到，遮住後會清走）</div>
-      <div class="src" id="swapPlainPreview">${swap.plain.split("").join(" ")}</div>
-      <div class="lab">暗號</div>
-      <div class="src">${swap.cipher.split("").join(" ")}</div>
-      <div class="lab">鑰匙</div>
-      <div class="src">+${swap.shift}</div>
-      <div class="btn-row">
-        <button class="btn btn-primary" id="swapHide">遮住，交給同學 B</button>
-        <button class="btn" id="swapRestart">重新開始</button>
-      </div>
-      <div class="msg" id="swapFb">按「遮住」後，原來的字會從畫面清走，同學 B 就看不到了。</div>`;
-    if($("swapHideKey")) $("swapHideKey").onchange=()=>{swap.hideKey=$("swapHideKey").checked;};
-    $("swapHide").onclick=()=>{
-      if($("swapHideKey")) swap.hideKey=$("swapHideKey").checked;
-      clearSwapFields();
-      const prev=$("swapPlainPreview");
-      if(prev){prev.textContent="";prev.remove();}
-      if(swap.hideKey){
-        state.shift=swap.shift===1?2:1;
-      }else{
-        state.shift=swap.shift;
-      }
-      swap.phase=3;swap.revealed=false;
-      render();
-    };
-    $("swapRestart").onclick=restartSwap;
-  }else if(swap.phase===3){
-    const tryBox=swap.hideKey?`${shiftButtons(false)}<label class="lab">用這把鑰匙會得到</label><div class="src" id="tryOut">${caesar(swap.cipher,state.shift,true).out.split("").join(" ")}</div>`:"";
-    box.innerHTML=`${swapSlip(showKey)}
-      ${tryBox}
-      <label class="lab">同學 B：寫出原來的字</label>
-      <input id="swapGuess" type="text" maxlength="16" placeholder="你還原的字" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase">
-      <div class="btn-row">
-        <button class="btn btn-primary" id="swapDec">✅ 核對解密</button>
-        <button class="btn" id="swapReveal">揭曉</button>
-        <button class="btn" id="swapRestart">重新開始</button>
-      </div>
-      <div class="msg" id="swapFb">${swap.hideKey?"這次沒有顯示鑰匙，請自己試。答對才計入「解密一次」。按「揭曉」可以看原來的字，但不計入進度。":"請用同一把鑰匙，把暗號變回原來的字。答對才計入「解密一次」。按「揭曉」可以看原來的字，但不計入進度。"}</div>`;
-    bindSwapShift(true);
-    $("swapDec").onclick=()=>{
-      const g=onlyAZ($("swapGuess").value);
-      if(g.length<2){$("swapFb").className="msg warn";$("swapFb").textContent="請輸入還原後的英文字，再核對。";return;}
-      if(g!==swap.plain){$("swapFb").className="msg warn";$("swapFb").textContent="還未相符。記住：解密要反向移位，到了 A 要循環回 Z。暫時不顯示原來的字。";return;}
-      clearSwapFields();
-      swap.phase=4;swap.revealed=false;state.doneDec=true;updateProgress();renderSwapStep();
-    };
-    $("swapReveal").onclick=()=>{
-      clearSwapFields();
-      swap.phase=4;swap.revealed=true;updateProgress();renderSwapStep();
-    };
-    $("swapRestart").onclick=restartSwap;
-  }else{
-    const result=swap.revealed
-      ?`已揭曉。暗號 ${swap.cipher}、鑰匙 +${swap.shift}，原來的字是 ${swap.plain}。這次按「揭曉」，不計入「解密一次」。可按「重新開始」換角色再試。`
-      :`太好了！暗號 ${swap.cipher}、鑰匙 +${swap.shift}，原來的字是 ${swap.plain}。你們完成了一次加密、一次解密。可按「重新開始」換角色。`;
-    box.innerHTML=`<div class="msg ${swap.revealed?"":"ok"}">${result}</div>
-      <div class="btn-row"><button class="btn btn-green" id="swapRestart">重新開始</button></div>`;
-    $("swapRestart").onclick=restartSwap;
-  }
-}
-
-function hanBox(){return `<div id="hanNote"></div>`;}
-
-function renderUnknown(){
-  const c=state.secret;
-  return `<div class="panel">
-    <h2>未知鑰匙（自己一把一把試）</h2>
-    <p>這裡<b>不會</b>一次試遍 25 種移位。請自己改鑰匙，看看還原後像不像一個英文單詞。</p>
-    <div class="src">密文：${c.split("").join(" ")}</div>
-    ${shiftButtons(false)}
-    <label class="lab">你用這把鑰匙還原得到</label>
-    <div class="src" id="tryOut">${caesar(c,state.shift,true).out.split("").join(" ")}</div>
-    <p class="msg hint">這只是「用這把鑰匙會得到什麼」。像不像單詞，要你自己判斷。一次只改 1 格。</p>
-    <div class="btn-row">
-      <button class="btn btn-primary" id="guessKey">我認為鑰匙就是 +${state.shift}</button>
-      <button class="btn" id="nextUnk">換一條密文</button>
-    </div>
-    <div class="msg" id="fb">想好了再按確認。</div>
-  </div>`;
-}
-
-/* 豬圈：井字格＋X 形，僅作延伸 */
-function pigPath(ch){
-  const i=ALPHA.indexOf(ch);
-  const cell=i<9?i:i<18?i-9:null;
-  const dotted=i>=9&&i<18;
-  const xI=i>=18?i-18:null; // 0-7 : S-Z , first 4 no dot, next 4 dotted
-  let d="";
-  if(cell!==null){
-    const r=Math.floor(cell/3),c=cell%3;
-    // 井字格：角落只有兩條邊，中央有四條邊
-    const has={l:c!==0,r:c!==2,t:r!==0,b:r!==2};
-    const x1=8,y1=8,x2=32,y2=32;
-    if(has.l) d+=`M${x1} ${y1}V${y2}`;
-    if(has.r) d+=`M${x2} ${y1}V${y2}`;
-    if(has.t) d+=`M${x1} ${y1}H${x2}`;
-    if(has.b) d+=`M${x1} ${y2}H${x2}`;
-    const dot=dotted?`<circle cx="20" cy="20" r="2.6" fill="#1f2937"/>`:"";
-    return `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="${d}" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linecap="square"/>${dot}</svg>`;
-  }
-  // X wedges: 0 top, 1 right, 2 bottom, 3 left, then +4 with dots
-  const k=xI%4, dottedX=xI>=4;
-  const mid=20;
-  let path="";
-  if(k===0) path="M8 16 L20 8 L32 16"; // top
-  if(k===1) path="M24 8 L32 20 L24 32"; // right
-  if(k===2) path="M8 24 L20 32 L32 24"; // bottom
-  if(k===3) path="M16 8 L8 20 L16 32"; // left
-  const dot=dottedX?`<circle cx="20" cy="20" r="2.6" fill="#1f2937"/>`:"";
-  return `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="${path}" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${dot}</svg>`;
-}
-function renderPigpen(){
-  let grid='<div class="pig-grid">';
-  for(const ch of ALPHA){
-    grid+=`<div class="pig-cell">${pigPath(ch)}<div>${ch}</div></div>`;
-  }
-  grid+="</div>";
-  return `<div class="panel">
-    <h2>豬圈密碼（可選延伸）</h2>
-    <p>這不是本節主活動。主活動仍是凱撒的加密與解密。若還有 2–3 分鐘，可以用這張對照表解一個小詞，例如 <b>HI</b>。</p>
-    ${grid}
-    <label class="lab" style="margin-top:12px">試把符號還原成字母（只寫大寫英文）</label>
-    <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0">${pigPath("H")}${pigPath("I")}</div>
-    <input id="pigGuess" type="text" maxlength="8" placeholder="例如 HI" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
-    <div class="btn-row"><button class="btn btn-primary" id="pigCheck">核對</button></div>
-    <div class="msg" id="fb">先對照表，再填答案。</div>
-  </div>`;
-}
-
-function pickWord(){
-  const list=(state.mode==="unknown"||state.mode==="pigpen")?WORDS.challenge:(state.mode==="wheel")?WORDS.support:WORDS.basic;
-  let w=list[Math.floor(Math.random()*list.length)];
-  if(state.mode==="dec"){
-    const sh=state.shift;
-    state.shift=sh;
-    state.secret=caesar(w,sh,false).out;
-    state._plain=w;
-  }else if(state.mode==="unknown"){
-    const sh=1+Math.floor(Math.random()*8); // 1-9, student tries manually
-    if(sh===7&&Math.random()<0.5) {/* still allowed, just not default tool shift */}
-    state._plain=w;state._trueShift=sh;state.secret=caesar(w,sh,false).out;state.shift=1;
-  }else{
-    state.secret=w;state._plain=w;
-  }
-  state.slots=Array(state.secret.length).fill("");
-  state.pick=0;
-}
-
-function expected(){
-  if(state.mode==="enc") return caesar(state.secret,state.shift,false).out;
-  if(state.mode==="dec") return state._plain;
+function viewForMode(){
+  if(state.mode==="t1") return viewT1();
+  if(state.mode==="t2") return viewT2();
+  if(state.mode==="t3") return viewT3();
+  if(state.mode==="t4") return viewT4();
+  if(state.mode==="unk") return viewUnk();
+  if(state.mode==="pig") return viewPig();
   return "";
 }
 
-function bindPractice(){
-  bindShift();
-  const inputs=[...document.querySelectorAll(".slot")];
-  const focus=i=>{if(inputs[i]) inputs[i].focus();};
-  inputs.forEach((inp,i)=>{
-    inp.addEventListener("input",()=>{
-      let v=inp.value.toUpperCase().replace(/[^A-Z]/g,"");
-      if(hasHan(inp.value)){inp.value="";$("fb").className="msg warn";$("fb").innerHTML="不能填漢字，請填英文字母。";return;}
-      inp.value=v.slice(0,1);state.slots[i]=inp.value;inp.classList.remove("ok","bad");
-      if(inp.value&&i+1<inputs.length) focus(i+1);
-    });
-    inp.addEventListener("focus",()=>state.pick=i);
-    inp.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!inp.value&&i>0){focus(i-1);e.preventDefault();}});
-  });
-  document.querySelectorAll(".letters button").forEach(b=>b.onclick=()=>{
-    const ch=b.dataset.ch;
-    if(!inputs.length) return;
-    if(state.pick<0||state.pick>=inputs.length) state.pick=0;
-    if(ch==="⌫"){
-      inputs[state.pick].value="";state.slots[state.pick]="";
-      if(state.pick>0) state.pick--;
-      focus(state.pick);return;
-    }
-    inputs[state.pick].value=ch;state.slots[state.pick]=ch;inputs[state.pick].classList.remove("ok","bad");
-    if(state.pick<inputs.length-1) state.pick++;
-    focus(state.pick);
-  });
-  $("checkBtn").onclick=()=>{
-    const got=state.slots.join("");
-    const right=expected();
-    if(got.length!==right.length||state.slots.some(s=>!s)){$("fb").className="msg warn";$("fb").textContent="請把每個空格都填上一個英文字母，再核對。";return;}
-    let ok=true;
-    inputs.forEach((inp,i)=>{
-      if(state.slots[i]===right[i]) inp.classList.add("ok");
-      else{inp.classList.add("bad");ok=false;}
-    });
-    if(ok){
-      $("fb").className="msg ok";
-      $("fb").textContent=state.mode==="enc"?`對了！明文 ${state.secret}、鑰匙 +${state.shift}，密文是 ${right}。這一步叫做加密。`:`對了！密文 ${state.secret}、鑰匙 +${state.shift}，明文是 ${right}。這一步叫做解密。`;
-      if(state.mode==="enc") state.doneEnc=true; else state.doneDec=true;
-      updateProgress();
-    }else{
-      $("fb").className="msg warn";
-      $("fb").textContent="有字母還未對。看看標了紅色的格子，再用轉盤或對照表想一次。暫時不公布完整答案。";
-    }
-  };
-  $("nextBtn").onclick=()=>{pickWord();render();};
-  $("customBtn").onclick=()=>{
-    openCard(`<h2>用我們自己的詞</h2>
-      <p>只可用大寫英文字母，不要用真實姓名、電話或班號。</p>
-      ${hanWarn()}
-      <input id="customW" type="text" maxlength="16" placeholder="例如 HELLO" autocomplete="off" spellcheck="false">
-      <div class="btn-row"><button class="btn btn-primary" id="okC">使用這個詞</button>
-      <button class="btn" id="cancelC">取消</button></div>`);
-    $("okC").onclick=()=>{
-      const raw=$("customW").value;
-      if(hasHan(raw)){return;}
-      const w=onlyAZ(raw);
-      if(w.length<2||w.length>16){return;}
-      if(state.mode==="dec"){state._plain=w;state.secret=caesar(w,state.shift,false).out;}
-      else{state.secret=w;state._plain=w;}
-      state.slots=Array(state.secret.length).fill("");closeCard();render();
-    };
-    $("cancelC").onclick=closeCard;
-  };
+function viewT1(){
+  const words=SHORT_WORDS.map(w=>{
+    const on=state.pick&&state.pick.en===w.en?" on":"";
+    return `<button type="button" class="word-btn${on}" data-en="${w.en}"><span class="en">${w.en}</span><span class="zh">${w.zh}</span></button>`;
+  }).join("");
+  let work="";
+  if(state.pick){
+    ensureSlots(state.pick.en.length);
+    work=`
+      <p class="zh-line">${state.pick.en}　＝　${state.pick.zh}</p>
+      <div class="src">${state.pick.en}</div>
+      <p style="text-align:center;font-weight:800">請填上密文（每個字母向後移 ${KEY} 格）</p>
+      ${slotRow(state.pick.en.length)}
+      ${letterPad()}
+      <div class="btn-row">
+        <button class="btn btn-primary" id="checkBtn">✅ 核對密文</button>
+        <button class="btn btn-ghost" id="clearBtn">清空格子</button>
+      </div>
+      <div class="msg" id="fb">選好詞、填好每一格後再核對。</div>`;
+  }else{
+    work=`<div class="msg hint">請先點選一個短詞（英文＋中文意思）。不要自己打字。</div>`;
+  }
+  return `<div class="panel">
+    <h2>任務一：短詞加密</h2>
+    <p>從詞庫點選一個 3–4 個字母的短詞，用鑰匙 +3 加密。只准英文字母。</p>
+    ${keyPill()}
+    <div class="word-grid" id="wordGrid">${words}</div>
+    ${work}
+  </div>${wheelPanel()}`;
 }
 
-function updateProgress(){
-  const el=$("progress");
-  if(!el) return;
-  const encMark=state.doneEnc?"✅":"⬜";
-  const decMark=state.doneDec?"✅":"⬜";
-  const encWord=state.doneEnc?"已完成":"尚未完成";
-  const decWord=state.doneDec?"已完成":"尚未完成";
-  el.innerHTML=`<span class="progress-title">我的進度：</span>`+
-    `<span class="prog-item${state.doneEnc?" done":""}" id="doneEnc"><span aria-hidden="true">${encMark}</span> 加密一次<span class="sr-only">${encWord}</span></span>`+
-    `<span class="prog-item${state.doneDec?" done":""}" id="doneDec"><span aria-hidden="true">${decMark}</span> 解密一次<span class="sr-only">${decWord}</span></span>`;
-  el.setAttribute("aria-label",`我的進度：加密一次${encWord}，解密一次${decWord}`);
-  if(state.doneEnc&&state.doneDec) revealMathWhere();
+function cipherCardsForT2(){
+  const avoid=state.t1Word;
+  return SHORT_WORDS.filter(w=>w.en!==avoid).map(w=>{
+    const on=state.pick&&state.pick.en===w.en?" on":"";
+    return `<button type="button" class="cipher-card${on}" data-en="${w.en}" aria-label="密文卡 ${w.cipher}">
+      <div class="ciph">${w.cipher}</div>
+      <div class="k">鑰匙 +${KEY}</div>
+    </button>`;
+  }).join("");
+}
+
+function viewT2(){
+  let work="";
+  if(state.pick){
+    ensureSlots(state.pick.en.length);
+    work=`
+      <div class="slip-like" style="text-align:center;margin:8px 0">
+        <div class="src" style="letter-spacing:.2em">${state.pick.cipher}</div>
+        <div class="key-pill" style="margin:8px auto">鑰匙 +${KEY}</div>
+        <p style="font-weight:700;color:#4b5563">（密文卡上不會顯示原來的字）</p>
+      </div>
+      <p style="text-align:center;font-weight:800">請填上原來的英文字</p>
+      ${slotRow(state.pick.en.length)}
+      ${letterPad()}
+      <div class="btn-row">
+        <button class="btn btn-primary" id="checkBtn">✅ 核對明文</button>
+        <button class="btn btn-ghost" id="clearBtn">清空格子</button>
+      </div>
+      <div class="msg" id="fb">填好每一格後再核對。答對也不會在卡上預先印出答案。</div>`;
+  }else{
+    work=`<div class="msg hint">請點選一張教師密文卡。卡上只見密文和鑰匙，不見明文。${state.t1Word?`（已避開你在任務一用過的「${state.t1Word}」）`:``}</div>`;
+  }
+  return `<div class="panel">
+    <h2>任務二：短詞解密（教師密文卡）</h2>
+    <p>點選一張密文卡，用同一鑰匙 +3 還原。不要只是抄回自己剛才加密的同一個詞。</p>
+    ${keyPill()}
+    <div class="cipher-grid" id="cipherGrid">${cipherCardsForT2()}</div>
+    ${work}
+  </div>${wheelPanel()}`;
+}
+
+function viewT3(){
+  const words=PRACTICE_WORDS.map(w=>{
+    const on=state.pick&&state.pick.en===w.en?" on":"";
+    return `<button type="button" class="word-btn${on}" data-en="${w.en}"><span class="en">${w.en}</span><span class="zh">${w.zh}</span></button>`;
+  }).join("");
+  let work="";
+  if(state.pick){
+    ensureSlots(state.pick.en.length);
+    work=`
+      <p class="zh-line">${state.pick.en}　＝　${state.pick.zh}</p>
+      <div class="src">${state.pick.en}</div>
+      <p style="text-align:center;font-weight:800">請填上密文</p>
+      ${slotRow(state.pick.en.length)}
+      ${letterPad()}
+      <div class="btn-row">
+        <button class="btn btn-primary" id="checkBtn">✅ 核對密文</button>
+        <button class="btn btn-ghost" id="clearBtn">清空格子</button>
+      </div>
+      <div class="msg" id="fb">填好後再核對。</div>`;
+  }else{
+    work=`<div class="msg hint">請點選一個練習用詞。</div>`;
+  }
+  return `<div class="panel">
+    <h2>任務三：稍長練習用短密碼</h2>
+    <div class="note-box">這些是<b>課堂練習用詞</b>，用來練加密，<b>不是</b>真實密碼，也不是真實對話內容。</div>
+    ${keyPill()}
+    <div class="word-grid" id="wordGrid">${words}</div>
+    ${work}
+  </div>${wheelPanel()}`;
+}
+
+function viewT4(){
+  ensureSlots(SENTENCE.joined.length);
+  return `<div class="panel">
+    <h2>任務四：指定短句（教師帶領）</h2>
+    <div class="note-box blue">學生英文較弱：請先看中文意思。短句以教師帶領為主；可用紙筆或轉盤做完後，再在這裏核對密文。</div>
+    <div class="sentence-card">
+      <div class="plain">${SENTENCE.plainShow}</div>
+      <div class="zh">（${SENTENCE.zh}）</div>
+      <p style="font-weight:800;margin:10px 0 0">不理空格，連寫成：</p>
+      <div class="join">${SENTENCE.joined}</div>
+    </div>
+    ${keyPill()}
+    <p style="text-align:center;font-weight:800">請填上密文（每個字母 +${KEY}）</p>
+    ${slotRow(SENTENCE.joined.length)}
+    ${letterPad()}
+    <div class="btn-row">
+      <button class="btn btn-primary" id="checkBtn">✅ 核對密文</button>
+      <button class="btn btn-ghost" id="clearBtn">清空格子</button>
+    </div>
+    <div class="msg" id="fb">做完後再核對。正確密文不會先印在卡上。</div>
+  </div>${wheelPanel()}`;
+}
+
+function viewUnk(){
+  const pool=SHORT_WORDS.concat(PRACTICE_WORDS);
+  if(!state.pick){
+    state.pick=pool[Math.floor(Math.random()*pool.length)];
+    state.slots=[];
+  }
+  ensureSlots(state.pick.en.length);
+  return `<div class="panel">
+    <div class="opt-banner">可選加深：先完成共同任務①–④，仍有時間才做。不是另一個程度組別。</div>
+    <h2>⑤ 未知鑰匙</h2>
+    <p>你只看到密文，不知道鑰匙是多少。試試找出原來的字。（課堂主路徑仍用 +3。）</p>
+    <div class="src">${state.pick.cipher}</div>
+    <p style="text-align:center;font-weight:700">猜一猜明文：</p>
+    ${slotRow(state.pick.en.length)}
+    ${letterPad()}
+    <div class="btn-row">
+      <button class="btn btn-primary" id="checkBtn">✅ 核對</button>
+      <button class="btn btn-ghost" id="reshuffle">換一張密文</button>
+    </div>
+    <div class="msg" id="fb">想一想：同一個規則要對每個字母都說得通。</div>
+  </div>`;
+}
+
+function pigGlyph(ch){
+  const i=ALPHA.indexOf(ch);
+  if(i<0) return "";
+  // simple pigpen: first 9 in #, next 9 in # with dots, last 8 in X
+  const shapes=[
+    "M8 8 H32 V32 H8 Z","M8 8 H32 V20 H8 Z","M8 20 H32 V32 H8 Z",
+    "M8 8 H20 V32 H8 Z","M20 8 H32 V32 H20 Z","M8 8 H20 V20 H8 Z",
+    "M20 8 H32 V20 H20 Z","M8 20 H20 V32 H8 Z","M20 20 H32 V32 H20 Z"
+  ];
+  let d,dot="";
+  if(i<9){d=shapes[i];}
+  else if(i<18){d=shapes[i-9];dot=`<circle cx="20" cy="20" r="3" fill="#1f2937"/>`;}
+  else{
+    const k=i-18;
+    const paths=["M8 16 L20 8 L32 16 L20 32 Z","M20 8 L32 20 L20 32 L8 20 Z","M8 16 L20 8 L32 16","M24 8 L32 20 L24 32","M8 24 L20 32 L32 24","M16 8 L8 20 L16 32","M20 8 L32 20 L20 32","M8 16 L20 32 L32 16"];
+    d=paths[k]||paths[0];
+  }
+  return `<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path d="${d}" fill="none" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round"/>${dot}</svg>`;
+}
+function viewPig(){
+  const cells=ALPHA.split("").map(ch=>`<div class="pig-cell">${pigGlyph(ch)}<div>${ch}</div></div>`).join("");
+  return `<div class="panel">
+    <div class="opt-banner">可選加深：豬圈只作較後延伸，不是獨立程度組別。本節重點仍是凱撒密碼。</div>
+    <h2>⑥ 豬圈密碼（延伸）</h2>
+    <p>看看每個英文字母對應的圖形。這只是有趣延伸，做完共同任務後才玩。</p>
+    <div class="pig-grid">${cells}</div>
+    <div class="note-box green">試把 HI 畫成豬圈符號（用紙筆）。凱撒才是本節重點。</div>
+  </div>`;
+}
+
+function bindAll(){
+  bindSlotsAndPad();
+  document.querySelectorAll("#wordGrid .word-btn").forEach(b=>{
+    b.onclick=()=>{
+      const en=b.dataset.en;
+      const list=state.mode==="t3"?PRACTICE_WORDS:SHORT_WORDS;
+      state.pick=list.find(w=>w.en===en);
+      state.slots=[]; state.focus=0;
+      render();
+    };
+  });
+  document.querySelectorAll("#cipherGrid .cipher-card").forEach(b=>{
+    b.onclick=()=>{
+      state.pick=SHORT_WORDS.find(w=>w.en===b.dataset.en);
+      state.slots=[]; state.focus=0;
+      render();
+    };
+  });
+  if($("clearBtn")) $("clearBtn").onclick=()=>{state.slots=state.slots.map(()=>"");state.focus=0;render();};
+  if($("reshuffle")) $("reshuffle").onclick=()=>{state.pick=null;state.slots=[];render();};
+  if($("checkBtn")) $("checkBtn").onclick=()=>check();
+}
+
+function guessWord(){return state.slots.join("");}
+
+function markSlots(okMask){
+  state.slots.forEach((_,i)=>{
+    const el=$("slot"+i);
+    if(!el) return;
+    el.classList.remove("ok","bad");
+    if(okMask){
+      if(okMask[i]) el.classList.add("ok");
+      else if(state.slots[i]) el.classList.add("bad");
+    }
+  });
+}
+
+function check(){
+  const fb=$("fb");
+  if(!fb) return;
+  if(state.mode==="t1"||state.mode==="t3"){
+    if(!state.pick){fb.className="msg warn";fb.textContent="請先點選一個詞。";return;}
+    const right=state.pick.cipher;
+    const g=guessWord();
+    if(g.length!==right.length||g.indexOf("")!==-1&&g.length<right.length){
+      // slots may have empty
+    }
+    if(state.slots.some(x=>!x)){fb.className="msg warn";fb.textContent="請填滿每一格。";return;}
+    const mask=state.slots.map((ch,i)=>ch===right[i]);
+    markSlots(mask);
+    if(g===right){
+      fb.className="msg ok";
+      fb.textContent="對了！密文是 "+right+"。";
+      if(state.mode==="t1"){state.done.t1=true;state.t1Word=state.pick.en;}
+      if(state.mode==="t3") state.done.t3=true;
+      renderProgress();
+    }else{
+      fb.className="msg warn";
+      fb.textContent="還有字母未對。再看轉盤或對照表，暫時不公布完整答案。";
+    }
+    return;
+  }
+  if(state.mode==="t2"){
+    if(!state.pick){fb.className="msg warn";fb.textContent="請先點選一張密文卡。";return;}
+    if(state.slots.some(x=>!x)){fb.className="msg warn";fb.textContent="請填滿每一格。";return;}
+    const right=state.pick.en;
+    const g=guessWord();
+    const mask=state.slots.map((ch,i)=>ch===right[i]);
+    markSlots(mask);
+    if(g===right){
+      fb.className="msg ok";
+      fb.textContent="對了！原來的字是 "+right+"（"+state.pick.zh+"）。";
+      state.done.t2=true;
+      renderProgress();
+    }else{
+      fb.className="msg warn";
+      fb.textContent="還未相符。密文卡不會顯示答案，請再試。";
+    }
+    return;
+  }
+  if(state.mode==="t4"){
+    if(state.slots.some(x=>!x)){fb.className="msg warn";fb.textContent="請填滿每一格。";return;}
+    const right=SENTENCE.cipher;
+    const g=guessWord();
+    const mask=state.slots.map((ch,i)=>ch===right[i]);
+    markSlots(mask);
+    if(g===right){
+      fb.className="msg ok";
+      fb.textContent="對了！連寫後用 +"+KEY+"，密文是 "+right+"。";
+      state.done.t4=true;
+      renderProgress();
+    }else{
+      fb.className="msg warn";
+      fb.textContent="再檢查每個字母。正確密文不會先印出來。";
+    }
+    return;
+  }
+  if(state.mode==="unk"){
+    if(!state.pick||state.slots.some(x=>!x)){fb.className="msg warn";fb.textContent="請填滿每一格。";return;}
+    const g=guessWord();
+    if(g===state.pick.en){
+      fb.className="msg ok";
+      fb.textContent="對了！（這張練習卡的鑰匙其實是 +"+KEY+"。）";
+    }else{
+      fb.className="msg warn";
+      fb.textContent="還未對。想想每個字母要同一把鑰匙。";
+    }
+  }
 }
 
 function render(){
   renderTabs();
-  const main=$("main");
-  if(state.mode==="wheel"){main.innerHTML=renderWheel();bindShift();}
-  else if(state.mode==="enc"||state.mode==="dec"){
-    if(!state.secret) pickWord();
-    if(state.mode==="enc"&&state.secret!==state._plain) pickWord();
-    if((state.secret||"").length!==(state.slots||[]).length) state.slots=Array(state.secret.length).fill("");
-    main.innerHTML=practiceView(state.mode);bindPractice();
-  }else if(state.mode==="swap"){main.innerHTML=renderSwap();renderSwapStep();}
-  else if(state.mode==="unknown"){
-    if(!state._trueShift) pickWord();
-    main.innerHTML=renderUnknown();bindShift();
-    if($("shMinus")){$("shMinus").onclick=()=>{state.shift=Math.max(1,state.shift-1);render();};}
-    if($("shPlus")){$("shPlus").onclick=()=>{state.shift=Math.min(25,state.shift+1);render();};}
-    $("guessKey").onclick=()=>{
-      if(state.shift===state._trueShift){
-        $("fb").className="msg ok";$("fb").textContent=`對了！鑰匙是 +${state._trueShift}，明文是 ${state._plain}。你是自己一把一把試出來的。`;
-        state.doneDec=true;updateProgress();
-      }else{
-        $("fb").className="msg warn";$("fb").textContent="這把鑰匙還原出來的不太像這次的單詞。改一把再試，不要一次試完所有鑰匙。";
-      }
-    };
-    $("nextUnk").onclick=()=>{pickWord();render();};
-  }else if(state.mode==="pigpen"){
-    main.innerHTML=renderPigpen();
-    $("pigCheck").onclick=()=>{
-      const g=onlyAZ($("pigGuess").value);
-      if(g==="HI"){$("fb").className="msg ok";$("fb").textContent="對了！這就是豬圈密碼的寫法。回到凱撒，才是本節重點。";}
-      else{$("fb").className="msg warn";$("fb").textContent="再對照一次表。上面兩個符號分別是哪個字母？";}
-    };
-  }
-  updateProgress();
+  renderProgress();
+  $("main").innerHTML=viewForMode();
+  bindAll();
 }
 
 function openTeacher(){
+  const rowsShort=SHORT_WORDS.map(w=>`<tr><td>${w.en}</td><td>${w.zh}</td><td>${w.cipher}</td><td>+${KEY}</td></tr>`).join("");
+  const rowsPrac=PRACTICE_WORDS.map(w=>`<tr><td>${w.en}</td><td>${w.zh}</td><td>${w.cipher}</td><td>+${KEY}</td></tr>`).join("");
   openCard(`<div class="teacher"><h2>老師說明　第 1 節</h2>
+  <h3>課名（學生頁）</h3>
+  <p>怎樣不讓途中的人讀到訊息？</p>
   <h3>學習目標</h3>
-  <p>學生頁：「我能夠發現和運用規律，把資料按規則轉換，再按相反方向還原。」</p>
-  <h3>任務目的（學生頁）</h3>
-  <p>① 用一個移位數字，把一個英文字變成秘密暗號（可先用 +3）。<br>② 用同一個數字，把暗號變回原來的字。也可以和同學交換暗號再互變。<br>③ 由淺入深完成各分頁任務。只用英文字母，不要用中文。</p>
-  <ul><li>能說出：加密＝按約定規則把明文變成密文；解密＝用同一把鑰匙還原。</li>
-  <li>每對都要親手做一次加密、一次解密（可用「交換密文」）。交換時，同學 A 核對暗號正確後須按「遮住，交給同學 B」，原字會從畫面及其他分頁清走，只留下暗號。④ 交換會顯示鑰匙；⑤ 未知鑰匙任務則不顯示鑰匙。同學 B 核對答對才計「解密一次」；按「揭曉」可看原字但不計入進度。可按「重新開始」換角色。</li>
-  <li>只處理 26 個大寫拉丁字母；不可直接加密漢字。</li></ul>
-  <h3>由淺入深任務（不分層）</h3>
-  <ul><li>① 轉盤與對照表（可先用 +3）。</li>
-  <li>②③ 加密／解密短詞；④ 交換密文。</li>
-  <li>⑤ 未知鑰匙——學生自行改移位，<b>沒有「試遍 25 種」按鈕</b>。</li>
-  <li>⑥ 豬圈只作較後延伸，不是獨立挑戰層。</li></ul>
-  <h3>設計取捨</h3>
-  <p>練習模式不會一邊打字一邊自動跳答案，必須先填再核對。核對錯誤時只標出個別字母，不一次公布整詞。</p>
-  <h3>建議教法</h3>
-  <p>先用轉盤示範 CAT、+3 → FDW，再還原。iPad 建議橫向。約第 22 分鐘互換角色。</p>
+  <p>① 我能夠用自己的話說出：如果訊息用可直接讀懂的原文經過平台，供應商就有機會看到內容；先把訊息上鎖（加密），可以讓只有寄件和收件的人打開。<br>
+  ② 我能夠用指定的移位規則，把教師提供的短英文詞和一句指定短句加密，再用同一規則還原。</p>
+  <h3>規管（請跟從）</h3>
+  <ul>
+    <li>全班同一路徑，不分層、不先選難度。</li>
+    <li>不要自由輸入自己的詞；主活動用詞庫點選／教師密文卡。</li>
+    <li>解密用密文卡：學生只見密文和鑰匙 +3，不見明文。</li>
+    <li>鑰匙統一 +3；主任務不要讓學生自選其他移位。</li>
+    <li>凱撒只是課堂簡單體驗，不是現在通訊軟件真正使用的方法。</li>
+    <li>課堂不用打開 WhatsApp；學生頁用「平台」，不作品牌展示或軟件操作教學。</li>
+    <li>⑤ 未知鑰匙、⑥ 豬圈為共同任務之後的可選加深，有時間才做。</li>
+  </ul>
+  <h3>由淺入深任務</h3>
+  <ol>
+    <li>短詞加密（詞庫，3–4 字母，附中文）</li>
+    <li>短詞解密（密文卡；避開該生任務一剛用的詞）</li>
+    <li>稍長練習用短密碼（先說明是課堂練習用詞）</li>
+    <li>指定短句 I LIKE MATH（我喜歡數學）→ 連寫 ILIKEMATH → 密文 LOLNHPDWK</li>
+    <li>（可選）未知鑰匙</li>
+    <li>（可選）豬圈延伸</li>
+  </ol>
+  <h3>教師核對：短詞</h3>
+  <table class="t"><tr><th>英文</th><th>中文</th><th>密文</th><th>鑰匙</th></tr>${rowsShort}</table>
+  <h3>教師核對：練習用詞</h3>
+  <table class="t"><tr><th>英文</th><th>中文</th><th>密文</th><th>鑰匙</th></tr>${rowsPrac}</table>
+  <h3>指定短句</h3>
+  <p>明文 I LIKE MATH（我喜歡數學），連寫 ILIKEMATH，鑰匙 +3，密文 <b>LOLNHPDWK</b>。</p>
   <h3>數學在哪裏？（學生卡）</h3>
-  <p>學生頁在加密與解密各完成一次後會顯示：『你剛才用同一個規則，把英文字變成暗號，又能把它變回來。數學裏也常常要找出規律，再按規則轉換和還原。』</p>
-  <h3>課堂討論後可延伸（只給老師）</h3>
-  <p>可連繫：同一規則的正向／逆向操作、函數與反函數的直觀說法、密碼學裏「鑰匙」的概念。勿在學生開始前預先講完。</p>
-  <h3>全班密語彩蛋（學生頁看不到）</h3>
-  <p>明文 WELCOME，鑰匙 +3，密文 <b>${caesar("WELCOME",3,false).out}</b>。</p>
-  <h3>核對用詞庫</h3>
-  <p>短詞：${WORDS.support.join("、")}。常用：${WORDS.basic.join("、")}。較長：${WORDS.challenge.join("、")}。</p>
-  <div class="row btn-row"><button class="btn big" id="tClose">關閉</button></div></div>`);
+  <p>傳送訊息時，我們希望只有對方能讀懂。你剛才用同一個規則，把英文字變成暗號，又能把它變回來。數學既能幫助我們把訊息上鎖和開鎖，也曾幫助人們拆解更複雜的密碼。</p>
+  <p>（完成任務一至四後才揭示。）</p>
+  <div class="btn-row"><button class="btn" id="tClose">關閉</button></div></div>`);
   $("tClose").onclick=closeCard;
 }
 
-/* 不分層：以分頁由淺入深 */
 $("teacherBtn").onclick=openTeacher;
-pickWord();render();
+render();
 if(isTeacherMode()) openTeacher();
 
-/* 內部自測（僅主控台） */
+
+
 (function selfTest(){
-  const t=[
-    ["CAT",3,false,"FDW"],
-    ["FDW",3,true,"CAT"],
-    ["XYZ",3,false,"ABC"],
-    ["ABC",3,true,"XYZ"],
-    ["HELLO",1,false,"IFMMP"],
-    ["WELCOME",3,false,"ZHOFRPH"]
-  ];
-  const bad=t.filter(([s,k,d,e])=>caesar(s,k,d).out!==e);
-  if(bad.length) console.error("凱撒自測失敗",bad); else console.log("凱撒自測全部通過",t.length);
+  if(!/(?:^|[?&])selftest=1(?:&|$)/.test(location.search||"")) return;
+  const lines=[];
+  function ok(name,cond,detail){lines.push((cond?"PASS":"FAIL")+" "+name+(detail?" :: "+detail:""));}
+  ok("title", document.title.indexOf("怎樣不讓途中的人讀到訊息")!==-1);
+  ok("h1", document.body.innerText.indexOf("怎樣不讓途中的人讀到訊息")!==-1);
+  ok("no 密碼解碼員 title", document.querySelector("h1").innerText.indexOf("密碼解碼員")===-1);
+  ok("no level buttons", !document.querySelector(".levels, [data-l='support'], [data-l='challenge']"));
+  ok("key fixed +3", KEY===3);
+  ok("sentence cipher", SENTENCE.cipher==="LOLNHPDWK");
+  ok("CAT FDW", SHORT_WORDS.find(w=>w.en==="CAT").cipher==="FDW");
+  ok("no free text input for words", !document.querySelector("input[type=text], textarea"));
+  ok("scene uses 如果", $("sceneCard").innerText.indexOf("如果")!==-1);
+  ok("scene no WhatsApp brand claim of reading", $("sceneCard").innerText.indexOf("WhatsApp")===-1);
+  ok("path has 4 main + optional", !!document.body.innerText.match(/短詞加密/) && document.body.innerText.indexOf("豬圈")!==-1);
+  // task1 select + encrypt
+  state.mode="t1"; state.pick=SHORT_WORDS[0]; state.slots=["F","D","W"]; state.focus=0; render();
+  $("checkBtn").click();
+  ok("t1 encrypt CAT", state.done.t1===true && state.t1Word==="CAT");
+  // t2 avoids CAT
+  state.mode="t2"; state.pick=null; state.slots=[]; render();
+  ok("t2 cards hide CAT when used", !$("cipherGrid") || !$("cipherGrid").querySelector('[data-en="CAT"]'));
+  ok("t2 cards show cipher only", $("cipherGrid").innerText.indexOf("FDW")===-1 && $("cipherGrid").innerText.indexOf("GRJ")!==-1);
+  // t3 practice note
+  state.mode="t3"; render();
+  ok("t3 practice wording", document.body.innerText.indexOf("課堂練習用詞")!==-1);
+  // t4
+  state.mode="t4"; state.slots=SENTENCE.cipher.split(""); render();
+  $("checkBtn").click();
+  ok("t4 sentence", state.done.t4===true);
+  // complete remaining main tasks then expect reveal
+  state.done.t2=true; state.done.t3=true; renderProgress();
+  ok("math-where revealed after main", !$("mathWhere").classList.contains("hidden"));
+  ok("math-where text", $("mathWhere").innerText.indexOf("上鎖和開鎖")!==-1);
+  ok("math-where visible", !$("mathWhere").classList.contains("hidden"));
+  const fail=lines.filter(x=>x.indexOf("FAIL")===0);
+  const box=document.createElement("pre");
+  box.id="selftestOut";
+  box.style.cssText="white-space:pre-wrap;font-size:14px;padding:12px;background:#fff;border:2px solid #ddd;margin:12px";
+  box.textContent=lines.join("\n")+"\n\n"+(fail.length?"RESULT FAIL "+fail.length:"RESULT PASS");
+  document.body.appendChild(box);
+  document.title=(fail.length?"FAIL:":"PASS ")+document.title;
 })();
 </script>
 </body>
