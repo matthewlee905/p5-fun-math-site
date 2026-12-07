@@ -22,6 +22,7 @@
 .word-btn{min-height:64px;border-radius:16px;border:3px solid #bfdbfe;background:#fff;font-size:18px;font-weight:800;padding:10px 12px;text-align:left;box-shadow:0 3px 0 #93c5fd}
 .word-btn .en{display:block;font-size:24px;letter-spacing:.08em;color:#1e3a8a}
 .word-btn .zh{display:block;font-size:16px;font-weight:700;color:#4b5563;margin-top:2px}
+.word-btn .key{display:block;font-size:16px;font-weight:900;color:#c2410c;margin-top:4px}
 .word-btn.on{background:#dbeafe;border-color:#2563eb}
 .cipher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .cipher-card{min-height:72px;border-radius:16px;border:3px dashed #f59e0b;background:#fffbeb;padding:12px;text-align:center;cursor:pointer;box-shadow:0 3px 0 #fbbf24}
@@ -58,6 +59,8 @@
 .pig-cell{background:#fff;border:2px solid #e7d3ae;border-radius:10px;padding:6px;text-align:center;font-weight:800}
 .pig-cell svg{width:36px;height:36px;margin:0 auto}
 .opt-banner{background:#fef3c7;border:3px dashed #f59e0b;border-radius:14px;padding:10px 12px;font-size:17px;font-weight:700;color:#92400e;margin:0 0 10px}
+.alpha-strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.alpha-strip span{width:36px;height:40px;border-radius:10px;background:#fff;border:2px solid #bfdbfe;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#1e3a8a}
 </style>
 </head>
 <body>
@@ -73,7 +76,7 @@
   </div>
   <div class="mission">
     <div class="lab">任務目的</div>
-    <p>① 用鑰匙 +3，把詞庫裏的短英文詞加密成暗號。<br>② 用同一鑰匙 +3，把教師密文卡上的暗號還原成原來的字（卡上只見密文和鑰匙）。<br>③ 再練習稍長的課堂用詞，以及全班指定短句。<br>④ 只用英文字母。凱撒密碼只是課堂簡單體驗，不是現在通訊軟件真正使用的方法。</p>
+    <p>① 用卡上寫明的鑰匙，把詞庫裏的短英文詞加密成暗號。每個詞的鑰匙已寫在卡上，互不相同，不可改。<br>② 用密文卡上寫明的鑰匙，把暗號還原成原來的字（卡上只見密文和該詞鑰匙）。<br>③ 再練習稍長的課堂用詞（同樣用該詞卡上的鑰匙），以及全班指定短句（這句用鑰匙 +3）。<br>④ 只用英文字母。凱撒密碼只是課堂簡單體驗，不是現在通訊軟件真正使用的方法。</p>
   </div>
 
   <div class="scene" id="sceneCard" role="note">
@@ -83,7 +86,7 @@
     <p>好像把信放進盒子上鎖再交給郵差：郵差負責傳送，但打不開盒子。今天用很簡單的凱撒密碼，體驗「先上鎖（加密），再用同一規則打開（解密）」。這只是課堂體驗，不是現在通訊軟件真正使用的方法。</p>
   </div>
 
-  <p class="msg hint" id="pathNote">共同任務：① 短詞加密 → ② 短詞解密（密文卡）→ ③ 練習用短密碼 → ④ 指定短句。之後若有時間，可選：⑤ 未知鑰匙、⑥ 豬圈。全部同學走同一條路徑，沒有先選難度。鑰匙統一 +3。</p>
+  <p class="msg hint" id="pathNote">共同任務：① 短詞加密 → ② 短詞解密（密文卡）→ ③ 練習用短密碼 → ④ 指定短句。之後若有時間，可選：⑤ 未知鑰匙、⑥ 豬圈。全部同學走同一條路徑，沒有先選難度。每個短詞的鑰匙已寫在卡上，互不相同，不可改；指定短句用鑰匙 +3。</p>
   <div class="tabs" id="tabs" role="tablist" aria-label="任務"></div>
   <p class="progress" id="progress" role="status" aria-live="polite" aria-atomic="true"></p>
   <div id="main"></div>
@@ -98,31 +101,31 @@
 <script src="../js/common.js"></script>
 <script>
 const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const KEY=3;
+const SENTENCE_KEY=3;
 
 const SHORT_WORDS=[
-  {en:"CAT",zh:"貓",cipher:"FDW"},
-  {en:"DOG",zh:"狗",cipher:"GRJ"},
-  {en:"SUN",zh:"太陽",cipher:"VXQ"},
-  {en:"MAP",zh:"地圖",cipher:"PDS"},
-  {en:"HAT",zh:"帽子",cipher:"KDW"},
-  {en:"BUS",zh:"巴士",cipher:"EXV"},
-  {en:"PEN",zh:"筆",cipher:"SHQ"},
-  {en:"RED",zh:"紅色",cipher:"UHG"},
-  {en:"BOOK",zh:"書",cipher:"ERRN"},
-  {en:"FISH",zh:"魚",cipher:"ILVK"}
+  {en:"CAT",zh:"貓",key:1,cipher:"DBU"},
+  {en:"DOG",zh:"狗",key:2,cipher:"FQI"},
+  {en:"SUN",zh:"太陽",key:4,cipher:"WYR"},
+  {en:"MAP",zh:"地圖",key:5,cipher:"RFU"},
+  {en:"HAT",zh:"帽子",key:6,cipher:"NGZ"},
+  {en:"BUS",zh:"巴士",key:7,cipher:"IBZ"},
+  {en:"PEN",zh:"筆",key:8,cipher:"XMV"},
+  {en:"RED",zh:"紅色",key:9,cipher:"ANM"},
+  {en:"BOOK",zh:"書",key:10,cipher:"LYYU"},
+  {en:"FISH",zh:"魚",key:11,cipher:"QTDS"}
 ];
 const PRACTICE_WORDS=[
-  {en:"HELLO",zh:"你好",cipher:"KHOOR"},
-  {en:"APPLE",zh:"蘋果",cipher:"DSSOH"},
-  {en:"MATH",zh:"數學",cipher:"PDWK"},
-  {en:"WATER",zh:"水",cipher:"ZDWHU"},
-  {en:"HOUSE",zh:"房子",cipher:"KRXVH"},
-  {en:"SMILE",zh:"微笑",cipher:"VPLOH"},
-  {en:"CLOUD",zh:"雲",cipher:"FORXG"},
-  {en:"BREAD",zh:"麵包",cipher:"EUHDG"}
+  {en:"HELLO",zh:"你好",key:4,cipher:"LIPPS"},
+  {en:"APPLE",zh:"蘋果",key:6,cipher:"GVVRK"},
+  {en:"MATH",zh:"數學",key:2,cipher:"OCVJ"},
+  {en:"WATER",zh:"水",key:8,cipher:"EIBMZ"},
+  {en:"HOUSE",zh:"房子",key:5,cipher:"MTZXJ"},
+  {en:"SMILE",zh:"微笑",key:9,cipher:"BVRUN"},
+  {en:"CLOUD",zh:"雲",key:1,cipher:"DMPVE"},
+  {en:"BREAD",zh:"麵包",key:7,cipher:"IYLHK"}
 ];
-const SENTENCE={plainShow:"I LIKE MATH",zh:"我喜歡數學",joined:"ILIKEMATH",cipher:"LOLNHPDWK"};
+const SENTENCE={plainShow:"I LIKE MATH",zh:"我喜歡數學",joined:"ILIKEMATH",cipher:"LOLNHPDWK",key:SENTENCE_KEY};
 
 const state={
   mode:"t1",
@@ -131,7 +134,8 @@ const state={
   pick:null,
   slots:[],
   focus:-1,
-  unknownGuess:null
+  unknownGuess:null,
+  t2Wrong:0
 };
 
 function onlyAZ(s){return (s||"").toUpperCase().replace(/[^A-Z]/g,"");}
@@ -145,35 +149,68 @@ function caesar(text,shift,decode){
   }
   return out;
 }
-function keyPill(){return `<div class="key-pill" aria-label="鑰匙">鑰匙 <b>+${KEY}</b>（全班統一，不可改）</div>`;}
+function currentKey(){
+  if(state.mode==="t4") return SENTENCE.key;
+  if(state.pick && state.pick.key!=null) return state.pick.key;
+  return null;
+}
+function keyNote(){return `<p class="note-box">每個詞的鑰匙已寫在卡上，不可改。</p>`;}
+function keyPillFor(k){return `<div class="key-pill" aria-label="這題的鑰匙">這題鑰匙 <b>+${k}</b>（已寫在卡上，不可改）</div>`;}
 
-function drawWheel(){
+function drawWheel(k){
   const rO=140,rI=95,cx=160,cy=160;
-  let svg=`<svg id="wheel" viewBox="0 0 320 320" width="320" height="320" xmlns="http://www.w3.org/2000/svg" aria-label="凱撒轉盤（核對用）">`;
+  let svg=`<svg id="wheel" viewBox="0 0 320 320" width="320" height="320" xmlns="http://www.w3.org/2000/svg" aria-label="凱撒轉盤（鑰匙 +${k}）">`;
   svg+=`<circle cx="${cx}" cy="${cy}" r="${rO}" fill="#fff7ed" stroke="#ea580c" stroke-width="4"/>`;
   svg+=`<circle cx="${cx}" cy="${cy}" r="${rI}" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/>`;
   for(let i=0;i<26;i++){
     const a=(-90+i*360/26)*Math.PI/180;
-    const a2=(-90+(i+KEY)*360/26)*Math.PI/180;
+    const a2=(-90+(i+k)*360/26)*Math.PI/180;
     const x1=cx+(rO-18)*Math.cos(a), y1=cy+(rO-18)*Math.sin(a);
     const x2=cx+(rI-18)*Math.cos(a2), y2=cy+(rI-18)*Math.sin(a2);
     svg+=`<text x="${x1}" y="${y1}" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="800" fill="#9a3412">${ALPHA[i]}</text>`;
     svg+=`<text x="${x2}" y="${y2}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="800" fill="#1d4ed8">${ALPHA[i]}</text>`;
   }
-  svg+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="900" fill="#c2410c">+${KEY}</text>`;
+  svg+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="900" fill="#c2410c">+${k}</text>`;
   svg+=`</svg>`;
   return svg;
 }
-function tableHtml(){
+function tableHtml(k){
   let cells="";
   for(let i=0;i<26;i++){
-    const to=ALPHA[(i+KEY)%26];
+    const to=ALPHA[(i+k)%26];
     cells+=`<div><span class="from">${ALPHA[i]}</span><br>↓<br><span class="to">${to}</span></div>`;
   }
-  return `<div class="pair">${cells}</div><p style="font-size:15px;font-weight:700;color:#4b5563;margin:8px 0 0">外圈／上行＝明文，內圈／下行＝密文。加密：明文→密文；解密：同一鑰匙，反向查找。</p>`;
+  return `<div class="pair">${cells}</div><p style="font-size:15px;font-weight:700;color:#4b5563;margin:8px 0 0">外圈／上行＝明文，內圈／下行＝密文。這題鑰匙 +${k}。加密：明文→密文。</p>`;
+}
+const T2_HINT1="想想加密時字母怎樣移動？";
+const T2_HINT2="加密時字母按鑰匙的格數移動；還原時要往相反方向移。密文卡不會公布答案。";
+function t2Status(){
+  if(state.t2Wrong>=2) return {cls:"msg warn",text:T2_HINT2};
+  if(state.t2Wrong===1) return {cls:"msg warn",text:T2_HINT1};
+  return {cls:"msg",text:"填好每一格後再核對。答對也不會在卡上預先印出答案。"};
+}
+function alphaToolPanel(){
+  const letters=ALPHA.split("").map(ch=>`<span>${ch}</span>`).join("");
+  return `<div class="panel"><h3>需要時可看字母表</h3>
+    <p class="msg hint">這是按順序排好的英文字母，給你自己推算怎樣移動。鑰匙已寫在卡上。</p>
+    <div class="alpha-strip" aria-label="英文字母表">${letters}</div>
+  </div>`;
 }
 function wheelPanel(){
-  return `<div class="panel"><h3>需要時可看轉盤／對照表</h3><div class="wheel-wrap">${drawWheel()}<div class="legend">${tableHtml()}</div></div></div>`;
+  if(state.mode==="t2"){
+    if(!state.pick){
+      return `<div class="panel"><h3>需要時可看字母表</h3><p class="msg hint">請先點選一張密文卡。這裏只提供字母表，請自己推算怎樣移動。</p></div>`;
+    }
+    return alphaToolPanel();
+  }
+  const k=currentKey();
+  if(k==null){
+    return `<div class="panel"><h3>需要時可看轉盤／對照表</h3><p class="msg hint">請先點選一個詞，轉盤會跟著該詞寫明的鑰匙。</p></div>`;
+  }
+  return `<div class="panel"><h3>需要時可看轉盤／對照表（鑰匙 +${k}）</h3><div class="wheel-wrap">${drawWheel(k)}<div class="legend">${tableHtml(k)}</div></div></div>`;
+}
+function wordCard(w,on){
+  return `<button type="button" class="word-btn${on}" data-en="${w.en}"><span class="en">${w.en}</span><span class="zh">${w.zh}</span><span class="key">鑰匙 +${w.key}</span></button>`;
 }
 
 function letterPad(){
@@ -210,7 +247,7 @@ function renderTabs(){
     b.textContent=t.n;
     b.setAttribute("role","tab");
     b.setAttribute("aria-selected",state.mode===t.id?"true":"false");
-    b.onclick=()=>{state.mode=t.id;state.pick=null;state.slots=[];state.focus=-1;state.unknownGuess=null;render();};
+    b.onclick=()=>{state.mode=t.id;state.pick=null;state.slots=[];state.focus=-1;state.unknownGuess=null;state.t2Wrong=0;render();};
     el.appendChild(b);
   });
 }
@@ -269,15 +306,16 @@ function viewForMode(){
 function viewT1(){
   const words=SHORT_WORDS.map(w=>{
     const on=state.pick&&state.pick.en===w.en?" on":"";
-    return `<button type="button" class="word-btn${on}" data-en="${w.en}"><span class="en">${w.en}</span><span class="zh">${w.zh}</span></button>`;
+    return wordCard(w,on);
   }).join("");
   let work="";
   if(state.pick){
     ensureSlots(state.pick.en.length);
     work=`
       <p class="zh-line">${state.pick.en}　＝　${state.pick.zh}</p>
+      ${keyPillFor(state.pick.key)}
       <div class="src">${state.pick.en}</div>
-      <p style="text-align:center;font-weight:800">請填上密文（每個字母向後移 ${KEY} 格）</p>
+      <p style="text-align:center;font-weight:800">請填上密文（每個字母向後移 ${state.pick.key} 格）</p>
       ${slotRow(state.pick.en.length)}
       ${letterPad()}
       <div class="btn-row">
@@ -290,8 +328,8 @@ function viewT1(){
   }
   return `<div class="panel">
     <h2>任務一：短詞加密</h2>
-    <p>從詞庫點選一個 3–4 個字母的短詞，用鑰匙 +3 加密。只准英文字母。</p>
-    ${keyPill()}
+    <p>從詞庫點選一個 3–4 個字母的短詞，用卡上寫明的鑰匙加密。只准英文字母。</p>
+    ${keyNote()}
     <div class="word-grid" id="wordGrid">${words}</div>
     ${work}
   </div>${wheelPanel()}`;
@@ -301,9 +339,9 @@ function cipherCardsForT2(){
   const avoid=state.t1Word;
   return SHORT_WORDS.filter(w=>w.en!==avoid).map(w=>{
     const on=state.pick&&state.pick.en===w.en?" on":"";
-    return `<button type="button" class="cipher-card${on}" data-en="${w.en}" aria-label="密文卡 ${w.cipher}">
+    return `<button type="button" class="cipher-card${on}" data-en="${w.en}" aria-label="密文卡 ${w.cipher}，鑰匙 +${w.key}">
       <div class="ciph">${w.cipher}</div>
-      <div class="k">鑰匙 +${KEY}</div>
+      <div class="k">鑰匙 +${w.key}</div>
     </button>`;
   }).join("");
 }
@@ -315,24 +353,24 @@ function viewT2(){
     work=`
       <div class="slip-like" style="text-align:center;margin:8px 0">
         <div class="src" style="letter-spacing:.2em">${state.pick.cipher}</div>
-        <div class="key-pill" style="margin:8px auto">鑰匙 +${KEY}</div>
+        ${keyPillFor(state.pick.key)}
         <p style="font-weight:700;color:#4b5563">（密文卡上不會顯示原來的字）</p>
       </div>
-      <p style="text-align:center;font-weight:800">請填上原來的英文字</p>
+      <p style="text-align:center;font-weight:800">請填上原來的英文字。</p>
       ${slotRow(state.pick.en.length)}
       ${letterPad()}
       <div class="btn-row">
         <button class="btn btn-primary" id="checkBtn">✅ 核對明文</button>
         <button class="btn btn-ghost" id="clearBtn">清空格子</button>
       </div>
-      <div class="msg" id="fb">填好每一格後再核對。答對也不會在卡上預先印出答案。</div>`;
+      <div class="${t2Status().cls}" id="fb">${t2Status().text}</div>`;
   }else{
-    work=`<div class="msg hint">請點選一張教師密文卡。卡上只見密文和鑰匙，不見明文。${state.t1Word?`（已避開你在任務一用過的「${state.t1Word}」）`:``}</div>`;
+    work=`<div class="msg hint">請點選一張教師密文卡。卡上只見密文和該詞鑰匙，不見明文。${state.t1Word?`（已避開你在任務一用過的「${state.t1Word}」）`:``}</div>`;
   }
   return `<div class="panel">
     <h2>任務二：短詞解密（教師密文卡）</h2>
-    <p>點選一張密文卡，用同一鑰匙 +3 還原。不要只是抄回自己剛才加密的同一個詞。</p>
-    ${keyPill()}
+    <p>點選一張密文卡，用卡上寫明的鑰匙還原。不要只是抄回自己剛才加密的同一個詞。</p>
+    ${keyNote()}
     <div class="cipher-grid" id="cipherGrid">${cipherCardsForT2()}</div>
     ${work}
   </div>${wheelPanel()}`;
@@ -341,15 +379,16 @@ function viewT2(){
 function viewT3(){
   const words=PRACTICE_WORDS.map(w=>{
     const on=state.pick&&state.pick.en===w.en?" on":"";
-    return `<button type="button" class="word-btn${on}" data-en="${w.en}"><span class="en">${w.en}</span><span class="zh">${w.zh}</span></button>`;
+    return wordCard(w,on);
   }).join("");
   let work="";
   if(state.pick){
     ensureSlots(state.pick.en.length);
     work=`
       <p class="zh-line">${state.pick.en}　＝　${state.pick.zh}</p>
+      ${keyPillFor(state.pick.key)}
       <div class="src">${state.pick.en}</div>
-      <p style="text-align:center;font-weight:800">請填上密文</p>
+      <p style="text-align:center;font-weight:800">請填上密文（每個字母向後移 ${state.pick.key} 格）</p>
       ${slotRow(state.pick.en.length)}
       ${letterPad()}
       <div class="btn-row">
@@ -363,7 +402,7 @@ function viewT3(){
   return `<div class="panel">
     <h2>任務三：稍長練習用短密碼</h2>
     <div class="note-box">這些是<b>課堂練習用詞</b>，用來練加密，<b>不是</b>真實密碼，也不是真實對話內容。</div>
-    ${keyPill()}
+    ${keyNote()}
     <div class="word-grid" id="wordGrid">${words}</div>
     ${work}
   </div>${wheelPanel()}`;
@@ -380,8 +419,8 @@ function viewT4(){
       <p style="font-weight:800;margin:10px 0 0">不理空格，連寫成：</p>
       <div class="join">${SENTENCE.joined}</div>
     </div>
-    ${keyPill()}
-    <p style="text-align:center;font-weight:800">請填上密文（每個字母 +${KEY}）</p>
+    <div class="key-pill" aria-label="指定短句的鑰匙">這句用鑰匙 <b>+${SENTENCE.key}</b>（全班同一句，方便對答案，不可改）</div>
+    <p style="text-align:center;font-weight:800">請填上密文（每個字母向後移 ${SENTENCE.key} 格）</p>
     ${slotRow(SENTENCE.joined.length)}
     ${letterPad()}
     <div class="btn-row">
@@ -402,16 +441,16 @@ function viewUnk(){
   return `<div class="panel">
     <div class="opt-banner">可選加深：先完成共同任務①–④，仍有時間才做。不是另一個程度組別。</div>
     <h2>⑤ 未知鑰匙</h2>
-    <p>你只看到密文，不知道鑰匙是多少。試試找出原來的字。（課堂主路徑仍用 +3。）</p>
+    <p>前面每個詞的鑰匙都寫在卡上。這裏你只看到密文，要自己找出鑰匙，再還原原來的字。</p>
     <div class="src">${state.pick.cipher}</div>
-    <p style="text-align:center;font-weight:700">猜一猜明文：</p>
+    <p style="text-align:center;font-weight:700">請填上原來的英文字：</p>
     ${slotRow(state.pick.en.length)}
     ${letterPad()}
     <div class="btn-row">
       <button class="btn btn-primary" id="checkBtn">✅ 核對</button>
       <button class="btn btn-ghost" id="reshuffle">換一張密文</button>
     </div>
-    <div class="msg" id="fb">想一想：同一個規則要對每個字母都說得通。</div>
+    <div class="msg" id="fb">同一個規則要對每個字母都說得通。</div>
   </div>`;
 }
 
@@ -459,7 +498,7 @@ function bindAll(){
   document.querySelectorAll("#cipherGrid .cipher-card").forEach(b=>{
     b.onclick=()=>{
       state.pick=SHORT_WORDS.find(w=>w.en===b.dataset.en);
-      state.slots=[]; state.focus=0;
+      state.slots=[]; state.focus=0; state.t2Wrong=0;
       render();
     };
   });
@@ -520,8 +559,10 @@ function check(){
       state.done.t2=true;
       renderProgress();
     }else{
-      fb.className="msg warn";
-      fb.textContent="還未相符。密文卡不會顯示答案，請再試。";
+      state.t2Wrong=(state.t2Wrong||0)+1;
+      const st=t2Status();
+      fb.className=st.cls;
+      fb.textContent=st.text;
     }
     return;
   }
@@ -533,7 +574,7 @@ function check(){
     markSlots(mask);
     if(g===right){
       fb.className="msg ok";
-      fb.textContent="對了！連寫後用 +"+KEY+"，密文是 "+right+"。";
+      fb.textContent="對了！這句用鑰匙 +"+SENTENCE.key+"，密文是 "+right+"。";
       state.done.t4=true;
       renderProgress();
     }else{
@@ -547,10 +588,10 @@ function check(){
     const g=guessWord();
     if(g===state.pick.en){
       fb.className="msg ok";
-      fb.textContent="對了！（這張練習卡的鑰匙其實是 +"+KEY+"。）";
+      fb.textContent="對了！這張密文的鑰匙是 +"+state.pick.key+"。";
     }else{
       fb.className="msg warn";
-      fb.textContent="還未對。想想每個字母要同一把鑰匙。";
+      fb.textContent="還未對。每個字母要用同一把鑰匙。";
     }
   }
 }
@@ -563,8 +604,8 @@ function render(){
 }
 
 function openTeacher(){
-  const rowsShort=SHORT_WORDS.map(w=>`<tr><td>${w.en}</td><td>${w.zh}</td><td>${w.cipher}</td><td>+${KEY}</td></tr>`).join("");
-  const rowsPrac=PRACTICE_WORDS.map(w=>`<tr><td>${w.en}</td><td>${w.zh}</td><td>${w.cipher}</td><td>+${KEY}</td></tr>`).join("");
+  const rowsShort=SHORT_WORDS.map(w=>`<tr><td>${w.en}</td><td>${w.zh}</td><td>${w.cipher}</td><td>+${w.key}</td></tr>`).join("");
+  const rowsPrac=PRACTICE_WORDS.map(w=>`<tr><td>${w.en}</td><td>${w.zh}</td><td>${w.cipher}</td><td>+${w.key}</td></tr>`).join("");
   openCard(`<div class="teacher"><h2>老師說明　第 1 節</h2>
   <h3>課名（學生頁）</h3>
   <p>怎樣不讓途中的人讀到訊息？</p>
@@ -575,8 +616,9 @@ function openTeacher(){
   <ul>
     <li>全班同一路徑，不分層、不先選難度。</li>
     <li>不要自由輸入自己的詞；主活動用詞庫點選／教師密文卡。</li>
-    <li>解密用密文卡：學生只見密文和鑰匙 +3，不見明文。</li>
-    <li>鑰匙統一 +3；主任務不要讓學生自選其他移位。</li>
+    <li>解密用密文卡：學生只見該詞密文和該詞鑰匙，不見明文。</li>
+    <li>任務二解密讓學生自己推算怎樣移動：學生畫面不預先寫出「向前移／反向移／相反方向／往回數」等做法；解密時不提供已對好答案方向的轉盤或對照表，只保留字母表作工具。答錯一次只提示「想想加密時字母怎樣移動？」；再錯才提示要往相反方向移。</li>
+    <li>每個短詞及練習用詞有固定、互不相同的鑰匙，已寫在卡上；學生不可自選或改鑰匙，也不是每局隨機。指定短句 I LIKE MATH 仍用鑰匙 +3，方便全班對答案。仍然是凱撒移位。</li>
     <li>凱撒只是課堂簡單體驗，不是現在通訊軟件真正使用的方法。</li>
     <li>課堂不用打開 WhatsApp；學生頁用「平台」，不作品牌展示或軟件操作教學。</li>
     <li>⑤ 未知鑰匙、⑥ 豬圈為共同任務之後的可選加深，有時間才做。</li>
@@ -609,6 +651,9 @@ if(isTeacherMode()) openTeacher();
 
 
 
+
+
+
 (function selfTest(){
   if(!/(?:^|[?&])selftest=1(?:&|$)/.test(location.search||"")) return;
   const lines=[];
@@ -617,21 +662,55 @@ if(isTeacherMode()) openTeacher();
   ok("h1", document.body.innerText.indexOf("怎樣不讓途中的人讀到訊息")!==-1);
   ok("no 密碼解碼員 title", document.querySelector("h1").innerText.indexOf("密碼解碼員")===-1);
   ok("no level buttons", !document.querySelector(".levels, [data-l='support'], [data-l='challenge']"));
-  ok("key fixed +3", KEY===3);
-  ok("sentence cipher", SENTENCE.cipher==="LOLNHPDWK");
-  ok("CAT FDW", SHORT_WORDS.find(w=>w.en==="CAT").cipher==="FDW");
+  const shortKeys=SHORT_WORDS.map(w=>w.key);
+  const pracKeys=PRACTICE_WORDS.map(w=>w.key);
+  ok("short keys unique", new Set(shortKeys).size===shortKeys.length, shortKeys.join(","));
+  ok("practice keys unique", new Set(pracKeys).size===pracKeys.length, pracKeys.join(","));
+  const expectedShort={CAT:[1,"DBU"],DOG:[2,"FQI"],SUN:[4,"WYR"],MAP:[5,"RFU"],HAT:[6,"NGZ"],BUS:[7,"IBZ"],PEN:[8,"XMV"],RED:[9,"ANM"],BOOK:[10,"LYYU"],FISH:[11,"QTDS"]};
+  const expectedPrac={HELLO:[4,"LIPPS"],APPLE:[6,"GVVRK"],MATH:[2,"OCVJ"],WATER:[8,"EIBMZ"],HOUSE:[5,"MTZXJ"],SMILE:[9,"BVRUN"],CLOUD:[1,"DMPVE"],BREAD:[7,"IYLHK"]};
+  function matchBank(bank, expected, label){
+    return Object.keys(expected).every(en=>{
+      const w=bank.find(x=>x.en===en);
+      return w && w.key===expected[en][0] && w.cipher===expected[en][1] && caesar(w.en,w.key)===w.cipher;
+    });
+  }
+  ok("short bank matches table", matchBank(SHORT_WORDS, expectedShort, "short"));
+  ok("practice bank matches table", matchBank(PRACTICE_WORDS, expectedPrac, "prac"));
+  ok("sentence still +3", SENTENCE.key===3 && SENTENCE.cipher==="LOLNHPDWK" && caesar(SENTENCE.joined,3)==="LOLNHPDWK");
+  ok("no student key picker", !document.querySelector('input[name="shift"], #shift, .shift-box, [data-role="key-edit"]'));
+  ok("no global 全班統一 +3 pill", document.body.innerText.indexOf("鑰匙 +3（全班統一，不可改）")===-1);
   ok("no free text input for words", !document.querySelector("input[type=text], textarea"));
   ok("scene uses 如果", $("sceneCard").innerText.indexOf("如果")!==-1);
+  ok("scene uses 平台", $("sceneCard").innerText.indexOf("平台")!==-1);
   ok("scene no WhatsApp brand claim of reading", $("sceneCard").innerText.indexOf("WhatsApp")===-1);
   ok("path has 4 main + optional", !!document.body.innerText.match(/短詞加密/) && document.body.innerText.indexOf("豬圈")!==-1);
-  // task1 select + encrypt
-  state.mode="t1"; state.pick=SHORT_WORDS[0]; state.slots=["F","D","W"]; state.focus=0; render();
+  ok("mission no 同一鑰匙 +3", document.querySelector(".mission").innerText.indexOf("同一鑰匙 +3")===-1);
+  ok("pathNote mentions per-word keys", $("pathNote").innerText.indexOf("每個短詞的鑰匙已寫在卡上")!==-1);
+  // task1 select + encrypt CAT with +1
+  state.mode="t1"; state.pick=SHORT_WORDS.find(w=>w.en==="CAT"); state.slots=["D","B","U"]; state.focus=0; render();
   $("checkBtn").click();
-  ok("t1 encrypt CAT", state.done.t1===true && state.t1Word==="CAT");
+  ok("t1 encrypt CAT +1 DBU", state.done.t1===true && state.t1Word==="CAT");
+  ok("t1 uses word key on wheel", document.body.innerText.indexOf("向後移 1 格")!==-1);
   // t2 avoids CAT
   state.mode="t2"; state.pick=null; state.slots=[]; render();
   ok("t2 cards hide CAT when used", !$("cipherGrid") || !$("cipherGrid").querySelector('[data-en="CAT"]'));
-  ok("t2 cards show cipher only", $("cipherGrid").innerText.indexOf("FDW")===-1 && $("cipherGrid").innerText.indexOf("GRJ")!==-1);
+  ok("t2 cards show cipher and key only", $("cipherGrid").innerText.indexOf("FQI")!==-1 && $("cipherGrid").innerText.indexOf("鑰匙 +2")!==-1 && $("cipherGrid").innerText.indexOf("DOG")===-1 && $("cipherGrid").innerText.indexOf("狗")===-1);
+  ok("t2 no 同一鑰匙 +3", document.querySelector("#main").innerText.indexOf("同一鑰匙 +3")===-1);
+  // t2: no method wording before a miss; layered hints after wrong answers
+  state.t2Wrong=0;
+  state.mode="t2"; state.pick=SHORT_WORDS.find(w=>w.en==="DOG"); state.slots=[]; render();
+  const t2vis=$("main").innerText;
+  const methodRe=/反向|相反|向前移|往回/;
+  ok("t2 no method words before miss", !methodRe.test(t2vis), t2vis.slice(0,180));
+  ok("t2 no shifted wheel/table before miss", !document.querySelector("#main #wheel") && !document.querySelector("#main .pair"));
+  ok("t2 has alphabet tool", !!document.querySelector("#main .alpha-strip"));
+  state.slots=["F","Q","I"]; // cipher, not plaintext
+  $("checkBtn").click();
+  ok("t2 first miss hint", $("fb") && $("fb").innerText.indexOf("想想加密時字母怎樣移動？")!==-1);
+  ok("t2 first miss no opposite yet", $("fb") && $("fb").innerText.indexOf("相反")===-1 && $("fb").innerText.indexOf("往回")===-1);
+  state.slots=["A","A","A"];
+  $("checkBtn").click();
+  ok("t2 second miss opposite hint", $("fb") && $("fb").innerText.indexOf("相反方向")!==-1);
   // t3 practice note
   state.mode="t3"; render();
   ok("t3 practice wording", document.body.innerText.indexOf("課堂練習用詞")!==-1);
