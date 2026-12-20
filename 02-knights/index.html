@@ -92,9 +92,9 @@
 /* 題目均以陳述的可計算模型推導提示、回饋與答案。hints 只引導假設，不直接說出全題答案。 */
 const PUZZLES=[
   /* 由淺入深；只談身份；兩人題不重複邏輯；後段三人挑戰 */
-  {id:"t0",kind:"guide",title:"導引：先走完兩條假設",
-    people:[{id:"a",name:"小安",said:"我是大話王。"}],
-    sol:null, guide:true},
+  {id:"t0",kind:"guide",title:"導引：逐一檢查兩個假設",
+    people:[{id:"a",name:"小安",said:"小晴是大話王。"},{id:"b",name:"小晴",said:"我們兩個都是老實人。"}],
+    sol:{a:"knight",b:"knave"}, guide:true},
   {id:"p1",title:"一人說話",
     people:[{id:"a",name:"小明",said:"我們兩個都是大話王。"},{id:"b",name:"小華",said:null}],
     sol:{a:"knave",b:"knight"}},
@@ -445,20 +445,22 @@ function assumeHint(p, person, type){
 
 function buildHintSteps(p){
   if(p.guide){
-    const A=p.people[0];
-    const h1=assumeHint(p, A, "knight");
-    const h2=assumeHint(p, A, "knave");
-    const h3={
-      text:"兩條假設都說不通。這題不用選身份，重點是看見「說不通」。",
-      assumeId:null, assumeType:null, claim:"none",
-      visual:{
-        kind:"guide-end",
-        lab:"導引小結",
-        main:"兩條假設都 ✗ 說不通",
-        sub:"沒有人會說「我是大話王」。這題不用選出一種身份。"
-      }
-    };
-    return [h1,h2,h3];
+    const [A,B]=p.people;
+    function guidedStep(type, inference, check, reason, possible){
+      const visual={kind:"assume-check",head:(type==="knight"?"先":"再")+"假設："+A.name+"是"+LAB[type],cards:[
+        {tone:"assume",lab:"① 假設",main:A.name+"是"+LAB[type],sub:LAB[type]+"永遠"+roleSpeak(type)},
+        {tone:"said",lab:"② 檢查小安的話",main:"「"+A.said+"」",sub:inference},
+        {tone:"check",state:possible?"ok":"bad",lab:"③ 檢查小晴的話",main:check,sub:reason,mark:possible?"✓":"✗",result:possible?"兩句都說得通":"說不通"}
+      ]};
+      return {text:flatText(visual),assumeId:A.id,assumeType:type,claim:possible?"possible":"contradictory",visual};
+    }
+    const h1=guidedStep("knight","這句是真話 → "+B.name+"是大話王。",
+      "兩人並不都是老實人。","小晴的話是假話，符合她是大話王。",true);
+    const h2=guidedStep("knave","這句是假話 → "+B.name+"不是大話王，而是老實人。",
+      "兩人並不都是老實人。","小晴的話是假話，但她若是老實人，就不能說假話。",false);
+    const visual={kind:"guide-end",lab:"導引小結",main:"小安是老實人，小晴是大話王。",
+      sub:"兩種假設都要檢查。排除說不通的一種，剩下的一種就是唯一答案。"};
+    return [h1,h2,{text:flatText(visual),assumeId:null,assumeType:null,claim:"none",visual}];
   }
   const speaker=p.people.find(x=>x.said)||p.people[0];
   const steps=[assumeHint(p, speaker, "knight"), assumeHint(p, speaker, "knave")];
@@ -589,15 +591,10 @@ function runLogicAudit(){
       if(!c||c.type==="unknown") fails.push({id:p.id, issue:"陳述無法解析", said:person.said});
     }
     const sols=consistentAssignments(p);
-    if(p.guide){
-      if(sols.length!==0) fails.push({id:p.id, issue:"導引題應無解", sols});
-      per.push({id:p.id, sols:0, ok:sols.length===0});
-    }else{
-      const ids=p.people.map(x=>x.id);
-      const uniq=sols.length===1 && p.sol && ids.every(id=>sols[0][id]===p.sol[id]);
-      if(!uniq) fails.push({id:p.id, issue:"答案不唯一或與設定不符", sols, declared:p.sol});
-      per.push({id:p.id, sols:sols.length, ok:uniq, sol:sols[0]||null});
-    }
+    const ids=p.people.map(x=>x.id);
+    const uniq=sols.length===1 && p.sol && ids.every(id=>sols[0][id]===p.sol[id]);
+    if(!uniq) fails.push({id:p.id, issue:"答案不唯一或與設定不符", sols, declared:p.sol});
+    per.push({id:p.id, sols:sols.length, ok:uniq, sol:sols[0]||null});
     const allAs=allAssignments(p.people);
     if(!allAs.some(as=>p.people.every(x=>as[x.id]==="knight"))||!allAs.some(as=>p.people.every(x=>as[x.id]==="knave"))){
       fails.push({id:p.id, issue:"窮舉未包含全部老實人或全部大話王的組合"});
@@ -621,7 +618,7 @@ function runLogicAudit(){
   });
   const ok=!fails.length;
   const summary=ok
-    ?"導引題無解；其餘 "+PUZZLES.filter(p=>!p.guide).length+" 題答案唯一且與設定相符；提示中關於假設是否矛盾的敘述與窮舉結果一致。"
+    ?"導引及其餘關卡共 "+PUZZLES.length+" 題，答案均唯一且與設定相符；提示中關於假設是否矛盾的敘述與窮舉結果一致。"
     :"發現 "+fails.length+" 項問題。";
   if(ok) console.log("老實人邏輯驗證全部通過", summary);
   else console.error("老實人邏輯驗證失敗", fails);
@@ -701,23 +698,24 @@ function showRevealedHints(p){
 
 function renderGuide(p){
   return `<div class="panel">
-    <div class="badge">導引題　不必選身份</div>
-    <h2>${p.people[0].name} 說：「${p.people[0].said}」</h2>
+    <div class="badge">導引題　跟住提示推理</div>
+    <h2>小安和小晴各是甚麼身份？</h2>
+    <div class="who">${p.people.map(person=>`<div class="person"><h3>${person.name}</h3><div class="said">「${person.said}」</div></div>`).join("")}</div>
     <div class="steps">
       <b>請跟住三步走（先想 20 秒再按提示）：</b>
       <ol>
-        <li>假設是誰</li>
-        <li>看看這句話意味著什麼</li>
-        <li>和假設一致嗎？</li>
+        <li>先假設小安的身份。</li>
+        <li>用小安這句話推斷小晴的身份。</li>
+        <li>再檢查小晴的話，看看和她的身份是否一致。</li>
       </ol>
     </div>
     ${countRuleHTML()}
-    <p class="msg" id="fb">先自己走一次：「如果小安是老實人，這句話還能不能成立？」</p>
+    <p class="msg" id="fb">先試一試：如果小安是老實人，小晴是甚麼身份？再看小晴的話說不說得通。</p>
     <div class="btn-row">
       <button class="btn btn-yellow" id="hintBtn">💡 下一步提示</button>
       <button class="btn btn-green" id="nextBtn">我走完了，下一題</button>
     </div>
-    <div id="guideSteps"></div>
+    <div id="guideSteps" aria-live="polite"></div>
   </div>`;
 }
 
@@ -849,7 +847,7 @@ function openTeacher(){
   <h3>學生頁不會一鍵公布答案。</h3>
   <p>下面僅供教師核對。網址加 <code>?teacher=1</code> 可直接打開此頁。</p>
   <table class="t"><tr><th>任務</th><th>陳述</th><th>答案</th></tr>${rows}</table>
-  <p>導引題「我是大話王」兩種假設都說不通，課堂重點是體驗矛盾，不要求選出一種身份。</p>
+  <p>導引題先假設小安的身份，再用兩句話互相核對。只有「小安是老實人、小晴是大話王」同時符合兩人的說話規則。可請學生先用口頭解釋，再開第三步核對。</p>
   <h3>自動驗證</h3>
   ${audit}
   <div class="btn-row"><button class="btn" id="tClose">關閉</button></div></div>`);
@@ -981,9 +979,9 @@ if(isTeacherMode()) openTeacher();
   ok("visual shows 假設", steps[0].visual.cards[0].lab.indexOf("假設")!==-1);
   ok("visual shows 這句話", steps[0].visual.cards[1].lab.indexOf("這句話")!==-1);
   ok("visual shows 一致嗎", steps[0].visual.cards[2].lab.indexOf("一致嗎")!==-1);
-  ok("knight assume says 說不通", (steps[0].visual.cards[2].result||"").indexOf("說不通")!==-1);
+  ok("guide knight branch fits both claims", steps[0].visual.cards[2].state==="ok" && assumptionPossible(guide,"a","knight"));
   ok("knave assume says 說不通", (steps[1].visual.cards[2].result||"").indexOf("說不通")!==-1);
-  ok("guide end visual", steps[2].visual.kind==="guide-end");
+  ok("guide end visual has unique solution", steps[2].visual.kind==="guide-end" && consistentAssignments(guide).length===1 && steps[2].visual.main==="小安是老實人，小晴是大話王。");
   const s1=PUZZLES.find(x=>x.id==="p1");
   const badAs={a:"knight",b:"knight"};
   const fbHTML=mismatchVisualHTML(s1,badAs);
