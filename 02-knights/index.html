@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>假設實驗室｜小五趣味數學</title>
 <style>
 :root{font-family:system-ui,"PingFang HK","Microsoft JhengHei",sans-serif;color:#221947;background:#fff5df;line-height:1.55}*{box-sizing:border-box}body{margin:0}main{max-width:1030px;margin:auto;padding:clamp(10px,3vw,30px)}h1,h2,h3,p{margin:0 0 9px}h1{font-size:clamp(2.2rem,6vw,3.7rem);line-height:1.15}h2{font-size:1.5rem}button{font:inherit;cursor:pointer;touch-action:manipulation;min-height:46px;border:1px solid #bba0df;border-radius:12px;background:white;color:#261448;font-weight:700;padding:7px 13px}button:hover:not(:disabled){background:#fff3bc}button:disabled{cursor:default;opacity:.61}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ac3c00;outline-offset:3px}[hidden]{display:none!important}header{border-radius:24px;color:#fff;background:linear-gradient(115deg,#39238c,#7927b1);padding:clamp(15px,4vw,28px);box-shadow:0 6px 0 #d9c1fa;display:flex;justify-content:space-between;align-items:center;gap:8px}.eyebrow{font-weight:800;color:#fff0a5;letter-spacing:.08em}.glyph{font-size:clamp(2rem,10vw,5rem);line-height:1}.card{margin:14px 0;background:#fff;border:1px solid #dfc9f1;border-radius:19px;padding:clamp(12px,3vw,22px)}.card.tint{background:#f1e9ff}.row,.toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}.mission{text-align:left;display:flex;align-items:center;gap:8px}.mission:nth-child(4n+1){border-left:6px solid #9460d8}.mission:nth-child(4n+2){border-left:6px solid #33a98d}.mission:nth-child(4n+3){border-left:6px solid #ec9267}.mission:nth-child(4n){border-left:6px solid #e8b741}.primary{background:#5427a2;color:#fff;border-color:#5427a2}.primary:hover:not(:disabled){color:#241349}.gold{background:#ffe29a;border-color:#bb8e27}.ok{background:#d2f5e6;border-color:#6baa99}.sel{box-shadow:inset 0 0 0 3px #7a35bb;background:#eee0ff}.note{background:#e0f8f1;border-radius:11px;padding:8px 11px}.big{font-size:1.18rem}.status{min-height:1.5em;color:#49216f;margin:8px 0}.pill{display:inline-block;border-radius:10px;background:#f1e9ff;padding:4px 9px;margin:2px}.desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:7px}.desk button{min-height:63px}.record{text-align:left;width:100%;margin:3px 0}.proof button{display:block;margin:7px 0;width:100%;text-align:left}.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:252px}.mini button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:6px}.black{background:#382e48;color:#fff}.white{background:#fff9dd;border:1px solid #e1ce9b!important}.hole{background:#dac8eb;color:#3d2c56;opacity:1!important}.placed{background:#a7e8d1;color:#153c32}.mini button:hover:not(:disabled){color:#24203c}.lamp{min-width:64px}.coin{border-radius:99px;background:#ffedaf}.tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;max-width:620px}.tokens button{padding:4px}.tag{display:inline-block;color:#4f2583;font-weight:800;background:#f0e4ff;padding:4px 10px;border-radius:20px}summary{cursor:pointer;font-weight:800}a{color:#5427a2}.muted{color:#554a68}.solution{font-weight:700}.vboard{display:flex;flex-wrap:wrap;gap:18px}.vboard section{flex:1;min-width:min(100%,160px)}@media(max-width:460px){.desk{grid-template-columns:repeat(2,1fr)}header{padding:15px}.toolbar button{flex:1}}@media(prefers-reduced-motion:no-preference){.ok{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.97)}to{transform:scale(1)}}}
-</style></head><body><main>
+.slots{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;margin:7px 0 10px}.slots.wide{--cols:3!important}.slot{min-width:0;min-height:64px;padding:5px 2px;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed}.slot strong{font-size:.84rem;color:#52248c}.slot.filled{background:#e0f7ee;border-style:solid}.tray{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.tray button:disabled{opacity:.5}.slot,.tray button{touch-action:none;user-select:none;-webkit-user-select:none}.tray button:not(:disabled),.slot.filled{cursor:grab}.ghost{position:fixed;z-index:8;pointer-events:none;background:#ffe29a;color:#241349;border:2px solid #7842b3;border-radius:12px;padding:7px 10px;transform:translate(11px,11px)}.over{outline:3px solid #ae5800;background:#fff2b7}.mini-heading{font-size:1.05rem;margin:6px 0 0}@media(min-width:660px){.slots.wide{--cols:6!important}}</style></head><body><main>
 <header><div><p class="eyebrow">小五趣味數學・第 2 節</p><h1>假設實驗室</h1><p>先大膽假設，再用證據驗證！</p></div><div class="glyph" aria-hidden="true">🧪</div></header>
-<section id="home" class="card" aria-label="任務地圖"><h2 id="mapTitle" tabindex="-1">任務地圖</h2><p>兩人一機。一人操作，一人找證據；完成一關後交換角色。</p><div class="card tint"><h3>主線三關</h3><p>先練排除，再找矛盾，最後用差額修正。其餘七關可以自由挑戰。</p><div class="map" id="mainMap"></div><p id="progress" class="status" aria-live="polite"></p></div><h3>自選實驗</h3><div class="map" id="extras"></div></section>
+<section id="home" class="card" aria-label="任務地圖"><h2 id="mapTitle" tabindex="-1">任務地圖</h2><p>兩人一機。一人操作，一人找證據；完成一關後交換角色。</p><div class="card tint"><h3>主線三關</h3><p><strong>第一次玩？建議順着 ① → ② → ③。</strong> 完成三個主線就可以結束。其餘七關全屬選做；不鎖關，可以自由試玩。</p><div class="map" id="mainMap"></div><p id="progress" class="status" aria-live="polite"></p></div><h3>自選實驗｜七關任揀</h3><p>有時間就揀喜歡的玩，不用逐關做。</p><div class="map" id="extras"></div></section>
 <section id="game" class="card" hidden><div class="toolbar"><button id="mapBtn">← 任務地圖</button><button id="restart">重試本關</button><button id="hintBtn">提示</button></div><p class="tag" id="mode"></p><h2 id="title" tabindex="-1"></h2><p id="rules"></p><div id="hint" class="note" hidden></div><div id="work"></div><div class="toolbar"><button id="check" class="primary">用線索驗證</button></div><p id="result" class="status" role="status"></p>
 <section id="proof" class="card tint proof" hidden><h3 id="proofTitle" tabindex="-1">最後一步：用證據說明</h3><p id="proofQ"></p><div id="options"></div><p id="proofResult" role="status"></p><div class="toolbar"><button id="advance" class="primary" hidden></button></div></section></section>
 <section id="closing" class="card tint" hidden><h2>主線完成・數學在哪裏？</h2><p>有些問題要用線索排除假設；另一些可以先假設全部一樣，再看差額需要修正多少次。</p><p>跟同伴分享：你先假設了甚麼？哪個證據令你改變想法？</p></section>
@@ -16,8 +16,8 @@ const levels=[
 ["📋","科學室借物紀錄","找出誰在 12:15 前，到科學室借器材。先點一份紀錄，再逐一核對時間、地點和行動。","有一份紀錄時間正確、地點也正確，但不是「借」。","為甚麼阿樂不符合？",["他去錯地方。","他太遲到。","他是還器材，不是借器材。"],2,"阿文。阿晴太遲，阿俊地點不符，阿樂是還器材。"],
 ["⚖️","找出較輕的硬幣","六枚硬幣只有一枚較輕，其餘一樣重。揭開兩次天平紀錄，再點選較輕的硬幣。","若 1 至 4 號其中一枚較輕，第一次量度會不會平衡？","為甚麼第一次平衡可排除 1 至 4 號？",["若其中一枚較輕，放它的那一邊就會較輕。","因為兩邊都沒有硬幣。","因為四枚硬幣都有不同重量。"],0,"6 號。第一次平衡排除 1–4 號；第二次排除 5 號。"],
 ["🔎","尋找失蹤號碼","號碼介乎 21 至 39（包括兩端）：除以 4 餘 1、能被 3 整除、兩個數字相加得 6。","先開其中一個篩選器，觀察排除哪些號碼。","21 通過前兩項檢查，為甚麼仍不合格？",["21 除以 4 沒有餘數。","2＋1 不是 6。","21 不能被 3 整除。"],1,"33。21 也符合前兩項，但 2＋1 ≠ 6。"],
-["🧩","地磚鋪得滿嗎？","兩塊棋盤各剩 14 格。點兩個共邊空格放一塊磚；再點地磚可移除。鋪滿可行的棋盤，並標記哪一塊一定鋪不滿。","先數黑格和白格。試從 B 棋盤最上方兩個空格開始。","為甚麼 A 棋盤一定鋪不滿？",["只可以橫放，不能直放。","A 棋盤剩下的格是奇數。","每塊用一黑一白；A 剩 8 黑、6 白。"],2,"A 不可鋪：8 黑、6 白。B 可鋪：兩側的上半各放一塊直磚，第 2 行中間放橫磚，第 3 及 4 行各兩塊橫磚。"],
-["💡","燈光控制台","A、B、C、D 剛好有兩盞亮。A 和 B 一亮一熄；B 和 C 同亮同熄；D 亮着。先把 B、C 和 D 都打開驗證。","假設 B 亮，就要開 C。加上 D，一共有幾盞亮？","哪條規則推翻「B 亮着」？",["B、C 和 D 會同時亮，超過兩盞。","A 和 B 必須一起亮。","D 不准亮。"],0,"A、D 亮。若 B 亮，C 也亮，加上 D 共有三盞。"],
+["🧩","地磚鋪得滿嗎？","兩塊棋盤各剩 14 格。點兩個共邊空格放一塊磚；再點地磚可移除。先用字卡標記兩塊棋盤，再鋪滿可行的棋盤。","先數黑格和白格。試從 B 棋盤最上方兩個空格開始。","為甚麼 A 棋盤一定鋪不滿？",["只可以橫放，不能直放。","A 棋盤剩下的格是奇數。","每塊用一黑一白；A 剩 8 黑、6 白。"],2,"A 不可鋪：8 黑、6 白。B 可鋪：兩側的上半各放一塊直磚，第 2 行中間放橫磚，第 3 及 4 行各兩塊橫磚。"],
+["💡","燈光控制台","A、B、C、D 剛好有兩盞亮。A 和 B 一亮一熄；B 和 C 同亮同熄；D 亮着。先試把 B、C 和 D 設成亮着，再驗證。","假設 B 亮，就要開 C。加上 D，一共有幾盞亮？","哪條規則推翻「B 亮着」？",["B、C 和 D 會同時亮，超過兩盞。","A 和 B 必須一起亮。","D 不准亮。"],0,"A、D 亮。若 B 亮，C 也亮，加上 D 共有三盞。"],
 ["🐇","農場點算","9 隻動物，共有 26 條腿。雞有 2 條腿，兔有 4 條腿。先假設全是雞，再逐隻更換。","全是雞有 18 條腿。每次把一隻雞換成兔，多幾條腿？","把一隻雞換成一隻兔，腿的總數增加多少？",["4 條","2 條","6 條"],1,"5 雞、4 兔。26−18＝8；每次增加 2 條，換 4 次。"],
 ["🎟️","攤位代幣","12 枚代幣，每枚值 2 分或 5 分，合共 42 分。先假設全是 2 分，再逐枚更換。","全是 2 分有 24 分，離目標尚差 18 分。一次更換能補幾分？","每把一枚 2 分代幣換成 5 分，總分增加多少？",["5 分","2 分","3 分"],2,"6 枚 2 分、6 枚 5 分。差 18，每次增加 3 分。"],
 ["🏀","投球反攻","12 球。投中加 3 分，投失扣 1 分，最後得 20 分。先假設全部投中，再把部分改為投失。","全部投中得 36 分。把 +3 改成 −1，總分少幾分？","把一球由「投中」改為「投失」，總分少多少？",["4 分","3 分","2 分"],0,"中 8 球、失 4 球。36−20＝16；每改一球少 4 分。"]
@@ -32,40 +32,118 @@ const chosen=(x)=>x?"sel":"";
 function make(label,fn,cls="",parent=$("work"),pressed){const b=document.createElement("button");b.textContent=label;b.className=cls;b.type="button";if(typeof pressed==="boolean")b.setAttribute("aria-pressed",pressed);b.onclick=fn;parent.append(b);return b}
 function el(tag,t,parent=$("work"),cls=""){const x=document.createElement(tag);x.textContent=t;x.className=cls;parent.append(x);return x}
 function row(){return el("div","",$("work"),"row")}
-function home(focus=true){$("game").hidden=true;$("home").hidden=false;$("closing").hidden=!line.every(x=>earned.has(x));for(const [box,indices] of [["mainMap",line],["extras",levels.map((_,i)=>i).filter(i=>!line.includes(i))]]){$(box).replaceChildren();indices.forEach(i=>make(levels[i][0]+" "+(i+1)+"・"+levels[i][1]+(earned.has(i)?" ✓":""),()=>start(i),"mission "+(earned.has(i)?"ok":""),$(box)))}
+const extrasOrder=[1,2,3,4,5,7,8], steps=["①","②","③"];
+function home(focus=true){$("game").hidden=true;$("home").hidden=false;$("closing").hidden=!line.every(x=>earned.has(x));for(const [box,indices] of [["mainMap",line],["extras",extrasOrder]]){$(box).replaceChildren();indices.forEach(i=>make(levels[i][0]+" "+(box==="mainMap"?steps[line.indexOf(i)]+" ":"")+levels[i][1]+(earned.has(i)?" ✓":""),()=>start(i),"mission "+(earned.has(i)?"ok":""),$(box)))}
 $("progress").textContent="主線 "+line.filter(i=>earned.has(i)).length+"／3 ・共完成 "+earned.size+"／10";if(focus){$("mapTitle").focus();$("mapTitle").scrollIntoView({block:"nearest"})}}
-function start(i){id=i;s={order:i===0?[1,2,0]:[1,0,2,3],pick:-1,show:0,tests:[false,false,false],tiles:[[],[]],anchor:null,lights:[false,false,false,false],changed:new Set()};phase=0;selected=-1;proofDone=false;$("home").hidden=true;$("closing").hidden=true;$("game").hidden=false;$("hint").hidden=true;$("proof").hidden=true;$("advance").hidden=true;$("check").disabled=false;$("result").textContent="";
-$("title").textContent=(i+1)+"｜"+levels[i][1];$("rules").textContent=levels[i][2];$("hint").textContent=levels[i][3];$("mode").textContent=i<7?"試想一個可能 → 找證據":"假設全部一樣 → 用差額修正";draw();$("title").focus();$("title").scrollIntoView({block:"nearest"})}
+function start(i){id=i;s={slots:Array(cards(i).labels.length).fill(null),pick:null,show:0,tests:[false,false,false],tiles:[[],[]],anchor:null};phase=0;selected=-1;proofDone=false;$("home").hidden=true;$("closing").hidden=true;$("game").hidden=false;$("hint").hidden=true;$("proof").hidden=true;$("advance").hidden=true;$("check").disabled=false;$("result").textContent="";
+$("title").textContent=(line.includes(i)?"主線 "+(line.indexOf(i)+1)+"／3":"自選 "+(extrasOrder.indexOf(i)+1)+"／7")+"｜"+levels[i][1];$("rules").textContent=levels[i][2];$("hint").textContent=levels[i][3];$("mode").textContent=i<7?"試想一個可能 → 找證據":"假設全部一樣 → 用差額修正";draw();$("title").focus();$("title").scrollIntoView({block:"nearest"})}
 function touch(fn){if(!phase){fn();draw()}}
+function cards(k){
+const nums=n=>Array.from({length:n},(_,i)=>String(i+1));
+const cfg=[
+ [nums(3),["🔴 紅","🔵 藍","🟢 綠"],"門號"],
+ [nums(4),["美術","中文","數學","科學"],"書架位置"],
+ [["符合線索的人"],rec.map(r=>r[0]),"調查結果"],
+ [["較輕的硬幣"],nums(6).map(x=>x+" 號"),"稱重結果"],
+ [["失蹤號碼"],nums(19).map(x=>String(+x+20)),"驗證結果"],
+ [["棋盤 A","棋盤 B"],["能鋪滿","一定鋪不滿"],"棋盤分類"],
+ [["A","B","C","D"],["熄","亮 💡"],"燈的位置",true]
+ ];
+if(k>=7){const a=stats[k];return {labels:nums(a[0]),words:[a[4],a[5]],title:"位置",copy:true}}
+const [labels,words,title,copy]=cfg[k];return {labels,words,title,copy}
+}
+function legal(v){return id!==4||filters.every(([,f],i)=>!s.tests[i]||f(v+21))}
+function place(to){
+ if(phase||!s.pick)return;
+ const {v,from}=s.pick;s.pick=null;
+ if(from===to){draw();return}
+ if(from!==null){s.slots[from]=s.slots[to];s.slots[to]=v;}
+ else if(legal(v)&& (cards(id).copy||!s.slots.includes(v)))s.slots[to]=v;
+ $("result").textContent="";draw();
+}
+function drawCards(w){
+ const c=cards(id), label=v=>c.words[v];
+ el("h3",c.title,w,"mini-heading");
+ const g=el("div","",w,"slots "+(c.labels.length>6?"wide":""));g.style.setProperty("--cols",c.labels.length);
+ c.labels.forEach((name,i)=>{
+  const v=s.slots[i], sel=s.pick?.from===i;
+  const b=make("",()=>{if(phase)return;if(s.pick)place(i);else if(v!==null){s.pick={v,from:i};draw()}},"slot "+(v===null?"":"filled ")+chosen(sel),g,sel);
+  el("strong",name,b);el("span",v===null?"空位":label(v),b);
+  b.dataset.slot=i;if(v!==null)b.dataset.card=v;
+  b.setAttribute("aria-label",name+"："+(v===null?"空位":label(v)));
+ });
+ el("p","選字卡，再點上面的位置；也可以拖放。移動已放好的字卡時，可以跟另一格交換。",w,"muted");
+ const t=el("div","",w,"tray");t.dataset.tray="1";
+ c.words.forEach((name,v)=>{
+  const sel=s.pick?.from===null&&s.pick?.v===v;
+  const b=make(name,()=>touch(()=>s.pick=sel?null:{v,from:null}),chosen(sel),t,sel);
+  b.dataset.card=v;b.disabled=!legal(v)||(!c.copy&&s.slots.includes(v));
+ });
+ if(s.pick){el("p","已選：「"+label(s.pick.v)+"」。請點目標位置。",w,"note");if(s.pick.from!==null)make("收回選中的卡",()=>touch(()=>{s.slots[s.pick.from]=null;s.pick=null}));}
+}
+let drag=null, suppressClick=0;
+$("work").addEventListener("pointerdown",e=>{
+ if(phase||e.button!==0)return;
+ const b=e.target.closest("[data-card]");if(!b||b.disabled)return;
+ drag={pid:e.pointerId,x:e.clientX,y:e.clientY,v:+b.dataset.card,from:b.dataset.slot===undefined?null:+b.dataset.slot,gh:null,over:null};
+});
+document.addEventListener("pointermove",e=>{
+ if(!drag||e.pointerId!==drag.pid)return;
+ if(!drag.gh&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.gh=el("div",cards(id).words[drag.v],document.body,"ghost");drag.gh.setAttribute("aria-hidden","true")}
+ if(!drag.gh)return;
+ if(e.cancelable)e.preventDefault();
+ drag.gh.style.left=e.clientX+"px";drag.gh.style.top=e.clientY+"px";
+ drag.over?.classList.remove("over");drag.over=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-slot]");drag.over?.classList.add("over");
+},{passive:false});
+function finishDrag(e,cancelled){if(!drag||drag.pid!==e.pointerId)return;
+ const d=drag;drag=null;if(!d.gh)return;d.gh.remove();d.over?.classList.remove("over");
+ suppressClick=Date.now()+320;
+ if(cancelled||phase)return;
+ const here=document.elementFromPoint(e.clientX,e.clientY), to=here?.closest("[data-slot]");
+ if(to){s.pick={v:d.v,from:d.from};place(+to.dataset.slot)}
+ else if(d.from!==null&&here?.closest("[data-tray]")){s.slots[d.from]=null;s.pick=null;draw()}
+}
+document.addEventListener("pointerup",e=>finishDrag(e,false));
+document.addEventListener("pointercancel",e=>finishDrag(e,true));
+$("work").addEventListener("click",e=>{if(Date.now()<suppressClick&&e.detail>0){e.preventDefault();e.stopImmediatePropagation()}},true);
 function draw(){
-const w=$("work");const focus=document.activeElement; const nth=[...w.querySelectorAll("button")].indexOf(focus);
-w.replaceChildren();
-if(id<=1){const names=id===0?["🔴 紅","🔵 藍","🟢 綠"]:["美術","中文","數學","科學"];el("p","點兩張卡，交換它們的位置。");const grid=el("div","",w,"desk");s.order.forEach((v,i)=>make((i+1)+"｜"+names[v],()=>touch(()=>{if(selected===i)selected=-1;else if(selected<0)selected=i;else{[s.order[i],s.order[selected]]=[s.order[selected],s.order[i]];selected=-1}}),chosen(selected===i),grid,selected===i))}
-if(id===2)rec.forEach((r,i)=>make(r.join("｜")+"器材",()=>touch(()=>s.pick=i),"record "+chosen(s.pick===i),w,s.pick===i));
+const w=$("work"), focus=document.activeElement, sl=focus?.dataset?.slot, val=focus?.dataset?.card;
+w.replaceChildren();drawCards(w);
+if(id===2){el("h3","借物紀錄",w,"mini-heading");rec.forEach(r=>el("p",r.join("｜")+"器材",w,"pill"))}
 if(id===3){
-if(s.show<2)make(s.show===0?"查看第一次稱重":"查看第二次稱重",()=>touch(()=>s.show++),"gold");
-if(s.show>=1)el("p","① 1、2 號 ＝ 3、4 號：平衡",w,"note");
-if(s.show>=2){el("p","② 5 號 ＝ 1 號：平衡",w,"note");const r=row();for(let i=1;i<=6;i++)make(i+" 號",()=>touch(()=>s.pick=i),"coin "+chosen(s.pick===i),r,s.pick===i)}}
-if(id===4){el("p","點亮篩選器，看看哪些數可以保留。");const r=row();filters.forEach(([label],i)=>make(label,()=>touch(()=>{s.tests[i]=!s.tests[i];s.pick=-1}),chosen(s.tests[i]),r,s.tests[i]));const nums=el("div","",w,"tokens");for(let x=21;x<=39;x++){let legal=filters.every(([,f],i)=>!s.tests[i]||f(x));const b=make((legal?"":"× ")+x,()=>touch(()=>s.pick=x),chosen(s.pick===x),nums,s.pick===x);b.disabled=!legal}}
+ if(s.show<2)make(s.show===0?"查看第一次稱重":"查看第二次稱重",()=>touch(()=>s.show++),"gold");
+ if(s.show>=1)el("p","① 1、2 號 ＝ 3、4 號：平衡",w,"note");
+ if(s.show>=2)el("p","② 5 號 ＝ 1 號：平衡",w,"note");
+}
+if(id===4){const rr=row();filters.forEach(([name],i)=>make(name,()=>touch(()=>{s.tests[i]=!s.tests[i];if(s.slots[0]!==null&&!legal(s.slots[0]))s.slots[0]=null;s.pick=null}),chosen(s.tests[i]),rr,s.tests[i]));}
 if(id===5){
-const wrap=el("div","",w,"vboard");holes.forEach((hh,k)=>{const p=el("section","",wrap);el("h3",k===0?"棋盤 A":"棋盤 B",p);const grid=el("div","",p,"mini");
-for(let i=0;i<16;i++){const occupied=s.tiles[k].findIndex(t=>t.includes(i));const black=(Math.floor(i/4)+i%4)%2===0;const sel=s.anchor?.[0]===k&&s.anchor?.[1]===i;const b=make(hh.includes(i)?"×":occupied>=0?"磚"+(occupied+1):black?"●":"○",()=>touch(()=>tile(k,i)),(hh.includes(i)?"hole":occupied>=0?"placed":black?"black":"white")+(sel?" sel":""),grid,sel);b.disabled=hh.includes(i);b.setAttribute("aria-label","棋盤 "+"AB"[k]+" 第 "+(Math.floor(i/4)+1)+" 行第 "+(i%4+1)+" 格："+(hh.includes(i)?"不可鋪":(black?"黑格":"白格")+(occupied>=0?"、已鋪":"")))}el("p","已鋪 "+s.tiles[k].length+"／7 塊",p);make("清空這板",()=>touch(()=>{s.tiles[k]=[];s.anchor=null}),"",p);make("標記 "+"AB"[k]+" 一定鋪不滿",()=>touch(()=>s.pick=k),chosen(s.pick===k),p,s.pick===k);});}
-if(id===6){const r=row();s.lights.forEach((on,i)=>make("ABCD"[i]+" "+(on?"亮 💡":"熄"),()=>touch(()=>s.lights[i]=!on),"lamp "+(on?"gold":""),r,on));el("p","已亮 "+s.lights.filter(Boolean).length+" 盞");}
-if(id>=7){const [n,base,alt,target,left,right,unit]=stats[id];const nAlt=s.changed.size;const sum=(n-nAlt)*base+nAlt*alt;el("p","目標 "+target+" "+unit+" ｜目前 "+sum+" "+unit+" ｜"+left+"："+(n-nAlt)+"，"+right+"："+nAlt,w,"note big");el("p","點一張卡，將它由「"+left+"」改為「"+right+"」；再點可以改回。");const r=el("div","",w,"tokens");for(let j=0;j<n;j++){const a=s.changed.has(j);make(a?right:left,()=>touch(()=>a?s.changed.delete(j):s.changed.add(j)),a?"gold":"",r,a)}}
-if(nth>=0&&w.querySelectorAll("button")[nth]&&!w.querySelectorAll("button")[nth].disabled)w.querySelectorAll("button")[nth].focus()
+ const wrap=el("div","",w,"vboard");holes.forEach((hh,k)=>{const p=el("section","",wrap);el("h3","棋盤 "+"AB"[k],p);const grid=el("div","",p,"mini");
+ for(let i=0;i<16;i++){const occ=s.tiles[k].findIndex(t=>t.includes(i)),black=(Math.floor(i/4)+i%4)%2===0,sel=s.anchor?.[0]===k&&s.anchor?.[1]===i;const b=make(hh.includes(i)?"×":occ>=0?"磚"+(occ+1):black?"●":"○",()=>touch(()=>tile(k,i)),(hh.includes(i)?"hole":occ>=0?"placed":black?"black":"white")+(sel?" sel":""),grid,sel);b.disabled=hh.includes(i);b.setAttribute("aria-label","棋盤 "+"AB"[k]+" 第 "+(Math.floor(i/4)+1)+" 行第 "+(i%4+1)+" 格："+(hh.includes(i)?"不可鋪":(black?"黑格":"白格")+(occ>=0?"、已鋪":"")));}
+ el("p","已鋪 "+s.tiles[k].length+"／7 塊",p);make("清空棋盤 "+"AB"[k],()=>touch(()=>{s.tiles[k]=[];s.anchor=null}),"",p);});
+}
+if(id===6)el("p","目前亮着 "+s.slots.filter(x=>x===1).length+" 盞。",w,"note");
+if(id>=7){
+ const [n,base,alt,target,left,right,unit]=stats[id], a=s.slots.filter(x=>x===0).length,b=s.slots.filter(x=>x===1).length;
+ el("p","目標 "+target+" "+unit+" ｜目前 "+(a*base+b*alt)+" "+unit+" ｜"+left+"："+a+"，"+right+"："+b+"，空位："+(n-a-b),w,"note");
+ make("先假設全部是「"+left+"」",()=>touch(()=>{s.slots.fill(0);s.pick=null}),"gold");
+}
+const same=sl!==undefined?w.querySelector('[data-slot="'+sl+'"]'):val!==undefined?w.querySelector('.tray [data-card="'+val+'"]'):null;
+if(same&&!same.disabled)same.focus();
 }
 function tile(k,i){const pos=s.tiles[k].findIndex(t=>t.includes(i));if(pos>=0){s.tiles[k].splice(pos,1);s.anchor=null;return}
 if(s.anchor?.[0]===k){const j=s.anchor[1];if(j===i){s.anchor=null;return}if(Math.abs(i%4-j%4)+Math.abs(Math.floor(i/4)-Math.floor(j/4))===1){s.tiles[k].push([j,i]);s.anchor=null;return}
 $("result").textContent="這兩格不共邊，請選同一行或同一欄的相鄰空格。";}s.anchor=[k,i]}
-function fail(){switch(id){
-case 0: return s.order[2]!==0?"先核對：紅鎖匙開 3 號門。":s.order[1]===2?"這個假設不成立：綠鎖匙不能開 2 號門。":"";
-case 1:{const [a,b,c,d]=[0,1,2,3].map(x=>s.order.indexOf(x));return d!==c+1?"科學書要緊貼在數學書右邊。":a>=c?"美術書要在數學書左邊。":b===0||b===3?"中文書不能排在兩端。":"";}
-case 2:return ["阿晴是 12:18，已過指定時間。","阿俊在圖書館，不在科學室。","阿樂是還器材，不是借。","","請先選一份紀錄。"][s.pick<0?4:s.pick];
-case 3:return s.show<2?"請先查看兩次稱重紀錄。":s.pick!==6?"再看兩次平衡各能排除哪些硬幣。":"";
-case 4:return s.pick!==33?"用三條線索逐一檢查你選的號碼。":"";
-case 5:return s.pick!==0?"請標記你認為一定鋪不滿的棋盤，再驗證。":s.tiles[1].length!==7?"還要用七塊磚示範 B 棋盤可以鋪滿。":"";
-case 6:{const [a,b,c,d]=s.lights;return s.lights.filter(Boolean).length!==2?"現在有 "+s.lights.filter(Boolean).length+" 盞亮，不是兩盞。":a===b?"A 和 B 要一亮一熄。":b!==c?"B 和 C 要同亮同熄。":!d?"D 要亮着。":"";}
-default:{const [n,base,alt,target]=stats[id], sum=n*base+s.changed.size*(alt-base);return sum===target?"":"未到目標。比較目前總數與目標，看看下一步應該怎樣改。";}
+function fail(){
+const x=s.slots;if(x.includes(null))return "請先把字卡放好，填滿所有答案位置。";
+switch(id){
+ case 0:return x[2]!==0?"先核對：紅鎖匙開 3 號門。":x[1]===2?"這個假設不成立：綠鎖匙不能開 2 號門。":"";
+ case 1:{const [a,b,c,d]=[0,1,2,3].map(v=>x.indexOf(v));return d!==c+1?"科學書要緊貼在數學書右邊。":a>=c?"美術書要在數學書左邊。":b===0||b===3?"中文書不能排在兩端。":"";}
+ case 2:return ["阿晴太遲到。","阿俊在圖書館，不在科學室。","阿樂是還器材，不是借。",""][x[0]];
+ case 3:return s.show<2?"請先查看兩次稱重紀錄。":x[0]!==5?"再看兩次平衡各能排除哪些硬幣。":"";
+ case 4:return x[0]!==12?"用三條線索逐一檢查你選的號碼。":"";
+ case 5:return x[0]!==1||x[1]!==0?"再比較兩塊棋盤的黑格和白格。":s.tiles[1].length!==7?"還要用七塊磚示範 B 棋盤可以鋪滿。":"";
+ case 6:{const [a,b,c,d]=x;return x.filter(v=>v===1).length!==2?"現在亮着的數目不是兩盞。":a===b?"A 和 B 要一亮一熄。":b!==c?"B 和 C 要同亮同熄。":!d?"D 要亮着。":"";}
+ default:{const [n,base,alt,target]=stats[id],k=x.filter(v=>v===1).length;return (n-k)*base+k*alt===target?"":"未到目標。比較目前的總數與目標，再試着移動字卡。";}
 }}
 $("check").onclick=()=>{const f=fail();$("result").textContent=f||"符合條件！請選出支持你答案的證據。";if(f)return;phase=1;$("check").disabled=true;const l=levels[id];$("proof").hidden=false;$("proofQ").textContent=l[4];$("proofResult").textContent="";$("proofResult").className="";$("options").replaceChildren();l[5].forEach((v,i)=>make(v,()=>{if(proofDone)return;if(i!==l[6]){$("proofResult").textContent="再想一想：看哪句能同時解釋規則和你的結果。";return}
 proofDone=true;earned.add(id);$("proofResult").textContent="驗證成功！"+l[7];$("proofResult").className="solution";
