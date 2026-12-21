@@ -154,7 +154,7 @@
       <button class="btn" id="backBtn">刪除一位</button>
       <button class="btn btn-ghost" id="newBtn">開新一局</button>
     </div>
-    <div class="msg" id="fb">用螢幕數字鍵輸入，再提出猜測。沒有限時，不必趕。</div>
+    <div class="msg" id="fb" role="status" aria-atomic="true">用螢幕數字鍵輸入，再提出猜測。沒有限時，不必趕。</div>
   </div>
   <div class="panel">
     <h2 id="histTitle">猜測紀錄</h2>
@@ -486,7 +486,7 @@ function submit(){
   if(r.A===state.len){
     state.games++;
     $("fb").className="msg ok";
-    $("fb").innerHTML=`猜中了！用了 ${state.hist.length} 次。<span class="used-note">${usedSentence()}</span>可以再看紀錄：哪一次提示幫你刪除了最多可能？`;
+    $("fb").innerHTML=`<strong>恭喜你，你已猜中了！</strong> 用了 ${state.hist.length} 次。<span class="used-note">${usedSentence()}</span>可以再看紀錄：哪一次提示幫你刪除了最多可能？`;
     revealMathWhere();
   }else{
     $("fb").className="msg";
